@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hava kalitesi modellemesi slaytları</title>
+<meta name="claude:search" content="Hava kalitesi modellemesine giriş, atmosfer termodinamiği, sınır tabaka ve türbülans ile taşınım denkleminin sayısal çözümünü anlatan animasyonlu bir ders slayt destesi. Her formülün yanında kaydırıcılarla oynanabilen hareketli bir çizim vardır, terimlerin üstüne gelince çizimdeki karşılığı parlar. Beyaz kâğıt üstünde pastel renkli ders kitabı şekilleri gibi görünür. Etkileşimli sunum, ders notu, fizik açıklayıcısı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10151b);--ink:light-dark(#111418,#e6ecf2);--mute:light-dark(#5b6470,#9aa6b2);--line:light-dark(#d9dee4,#2b3541);--panel:light-dark(#f4f6f8,#18202a);
+--bl:light-dark(#7fb3d5,#6fa3c6);--te:light-dark(#76d7c4,#5fc4b0);--ye:light-dark(#f7dc6f,#e8cc5c);--or:light-dark(#f0b27a,#e0a068);--co:light-dark(#ec7063,#dc6155);
+--blT:light-dark(#2c6a97,#9cc8e6);--teT:light-dark(#1b7f6b,#8fe3d2);--yeT:light-dark(#7d6400,#f3dc84);--orT:light-dark(#a85a10,#f2bd8c);--coT:light-dark(#b02f26,#f08a7e);
+--cover:light-dark(#7fb3d5,#1d2c3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+h1,h2,h3{font-family:Archivo,"Segoe UI",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(36px,5vw,64px);font-weight:800}
+h2{font-size:clamp(26px,2.8vw,42px)}
+p{margin:0 0 .8em;max-width:62ch}
+#deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;height:100%}
+#deck::-webkit-scrollbar{display:none}
+section.s{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px);align-items:center;padding:clamp(16px,3vw,48px) max(4vw,16px)}
+.tx{align-self:center}
+.fig{display:flex;flex-direction:column;gap:12px;align-self:center}
+canvas{display:block;width:min(100%,calc((100dvh - 230px)*1.6));aspect-ratio:16/10;margin-inline:auto;border-radius:14px}
+.f{background:var(--panel);border-radius:12px;padding:6px 16px;margin:4px 0 10px;font-size:1.15em;overflow-x:auto;overflow-y:hidden}
+.f .katex-display{margin:.5em 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 10px;padding:0;list-style:none}
+.chips li{border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;cursor:default;background:var(--bg)}
+.chips li:hover,.chips li:focus{border-color:var(--ink);outline:none}
+.chips b{font-family:"KaTeX_Math","Times New Roman",serif;font-style:italic;font-weight:400;font-size:1.1em;margin-right:4px}
+.rd{font-style:italic;color:var(--mute);border-top:1.5px solid var(--line);padding-top:8px}
+.rd strong{font-style:normal;color:var(--ink)}
+.note{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:15.5px;max-width:62ch}
+.note b{font-family:Archivo,system-ui,sans-serif}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px 18px;width:min(100%,calc((100dvh - 230px)*1.6));margin-inline:auto}
+.ctl label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 10px;font-size:15px}
+.ctl label>span{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}
+.lt{font-style:normal}
+.ctl output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ink);cursor:pointer;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.seg button,.btn{font:600 15px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ye);color:#111418}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blT);outline-offset:2px}
+.big{font:700 clamp(26px,3vw,40px)/1.1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.calc{font-variant-numeric:tabular-nums;background:var(--panel);border-radius:12px;padding:10px 14px;max-width:62ch}
+.calc div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:3px 0}
+.calc div:last-child{border:0;font-weight:700}
+.tm-E,.tm-T,.tm-th,.tm-cp{color:var(--orT)}
+.tm-Fin,.tm-Fout,.tm-k,.tm-tau,.tm-rho,.tm-dp,.tm-pg,.tm-G{color:var(--blT)}
+.tm-P,.tm-M0,.tm-Tv,.tm-q,.tm-Hs,.tm-es{color:var(--teT)}
+.tm-L,.tm-Ek,.tm-H,.tm-rg,.tm-f,.tm-p,.tm-N{color:var(--coT)}
+.tm-M,.tm-S,.tm-a,.tm-phi,.tm-RH{color:var(--yeT)}
+.tm-up,.tm-F,.tm-Pb{color:var(--orT)}
+.tm-ub,.tm-C,.tm-eps,.tm-Rc,.tm-ex{color:var(--coT)}
+.tm-K,.tm-Ps,.tm-us,.tm-x,.tm-y,.tm-z,.tm-st{color:var(--blT)}
+.tm-z0,.tm-im,.tm-Kn{color:var(--teT)}
+.tm-e,.tm-n{color:var(--yeT)}
+[class*="tm-"]{cursor:help}
+li[data-t]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px;background:currentColor}
+section.cover{background:var(--cover);grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)}
+section.cover canvas{box-shadow:0 0 0 1.5px var(--ink)}
+section.cover .lead{font-size:clamp(18px,1.6vw,22px)}
+.ch{font:700 16px Archivo,system-ui,sans-serif;margin-bottom:10px;color:var(--ink);opacity:.75}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;counter-reset:c}
+.chain div{font-size:17px;position:relative;background:var(--panel);border:1.5px solid var(--ink);border-radius:14px;padding:14px;animation:pulse 7s infinite both}
+.chain div b{display:block;font-family:Archivo,system-ui,sans-serif;font-size:21px;margin-bottom:4px}
+.chain div .katex{font-size:1.05em}
+.chain a{color:inherit}
+.chain .f{display:inline-block;padding:2px 8px;margin:4px 0;font-size:1em}
+@keyframes pulse{0%,8%{background:var(--ye)}16%,100%{background:var(--panel)}}
+.chain div:nth-child(2){animation-delay:1s}.chain div:nth-child(3){animation-delay:2s}.chain div:nth-child(4){animation-delay:3s}.chain div:nth-child(5){animation-delay:4s}.chain div:nth-child(6){animation-delay:5s}
+nav.nav{display:flex;align-items:center;gap:10px;padding:8px max(4vw,16px);border-top:1.5px solid var(--line);background:var(--bg);position:relative;flex-wrap:wrap}
+nav .links{display:flex;gap:6px;overflow-x:auto;flex:1}
+nav .links a{flex:none;text-decoration:none;color:var(--mute);font-weight:700;padding:8px 12px;border-radius:999px;min-height:40px;display:flex;align-items:center}
+nav .links a.on{color:var(--ink);background:var(--panel)}
+nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+#ctr{font-variant-numeric:tabular-nums;font-weight:700;min-width:64px;text-align:center}
+#bar{position:absolute;left:0;top:-1.5px;height:3px;background:var(--co);transition:width .3s}
+@media(max-width:860px){section.s,section.cover{grid-template-columns:minmax(0,1fr);align-items:start}.fig{order:-1}canvas,.ctl{width:100%}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.chain div{animation:none}#bar{transition:none}}
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Slaytlar">
+
+<!-- ============ BÖLÜM 1 ============ -->
+<section class="s cover" id="kapak">
+<div class="tx">
+<p class="ch">Hava kalitesi modellemesi · Bölüm 1 ve 2</p>
+<h1>Hava kalitesi modellemesinin temelleri</h1>
+<p class="lead">Hava kalitesi izleme istasyonları kirletici derişimini yalnızca bulundukları noktada verir. Hava kalitesi modelleri ise derişimi bütün çalışma alanı ve dönem boyunca tahmin etmekte ve bu derişimi oluşturan emisyon, taşınım ve dönüşüm süreçlerini birlikte ortaya koymaktadır.</p>
+<p>Bu sunumda önce modellemenin kavramsal çerçevesi, ardından kirleticilerin atmosferde birikmesini denetleyen termodinamik süreçler ele alınmıştır. Her denklem, değişkenleri kaydırıcılarla değiştirilebilen bir canlandırmayla birlikte verilmiştir. Denklemdeki bir terimin üzerine gelindiğinde canlandırmadaki karşılığı vurgulanmaktadır.</p>
+<p class="rd">Canlandırma, rüzgârın zayıf olduğu bir kış gecesinde Bolu Ovası'nı göstermektedir. Konut bacalarından çıkan duman inversiyon tabakasının altında kalmakta ve ova tabanında birikmektedir. Sunumun bütünü bu birikimin nedenlerini açıklamaya yöneliktir.</p>
+</div>
+<div class="fig"><canvas data-a="hero" role="img" aria-label="Gece vadide evlerin bacalarından çıkan dumanın inversiyon kapağının altında biriktiği hareketli kesit"></canvas></div>
+</section>
+
+<section class="s" id="sorular">
+<div class="tx">
+<h2>İstasyon ölçümlerinin sınırlılıkları</h2>
+<p>Bolu'daki resmî ölçüm istasyonu kent merkezinde yer almaktadır. Ovanın kenarındaki yerleşimlerde ve yüksek kesimlerde derişimin kent merkezinden belirgin biçimde farklı olması beklenir, ancak bu alanlar için ölçüm bulunmamaktadır.</p>
+<p>İstasyon ayrıca ölçülen partikülün konut ısınmasından, trafikten ya da bölge dışından taşınımdan kaynaklanıp kaynaklanmadığını tek başına göstermez. Bir emisyon azaltımının etkisi de ölçümle ancak azaltım uygulandıktan sonra belirlenebilir. Konutların yarısında doğal gaza geçilmesinin PM₂.₅ üzerindeki etkisi bu türden bir sorudur.</p>
+<p>Hava kalitesi modelleri mekânsal dağılım, kaynak katkısı ve senaryo etkisi sorularını aynı çerçevede yanıtlamak üzere geliştirilmiştir.</p>
+<p class="note">Her model atmosferin basitleştirilmiş bir temsilidir. Bütün girdapların, bütün kaynakların ve bütün tepkimelerin ayrıntılı çözümü mümkün değildir. Modellemenin temel kararı, hangi süreçlerin açıkça çözüleceği ve hangilerinin ortalama değerlerle temsil edileceğidir.</p>
+</div>
+<div class="fig"><canvas data-a="questions" role="img" aria-label="Vadi kesitinde istasyonun yanıtlayamadığı üç soruyu sırayla canlandıran sahne"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="q1" class="on">1. Burada ne var?</button><button data-mode="q2">2. Nereden geldi?</button><button data-mode="q3">3. Değiştirirsek?</button></div></div></div>
+</section>
+
+<section class="s" id="surecler">
+<div class="tx">
+<h2>Modelde temsil edilen süreçler</h2>
+<p>Bir kirleticinin atmosferdeki yaşam döngüsü beş süreçten oluşur. Kirletici kaynaktan salınır, ortalama rüzgârla taşınır, türbülansla karışarak seyrelir, kimyasal tepkimelerle başka türlere dönüşür ve kuru ya da ıslak birikimle atmosferden uzaklaşır.</p>
+<p>Hava kalitesi modeli bu süreçlerin her birini bir denklemle ifade eder. Denklemlerin sayısal çözümüyle her hücre ve her zaman adımı için derişim elde edilir.</p>
+<p>Modelin ölçüme göre üstünlüğü, hesaplanan derişimin kendisini oluşturan süreçlerle birlikte elde edilmesidir. Bu sayede belirli bir derişime hangi emisyonun, hangi meteorolojik koşulun ve hangi tepkimenin katkı verdiği izlenebilmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="process" role="img" aria-label="Bacadan çıkan bir duman bulutunun taşınıp genişlediği, renk değiştirdiği ve yağmurla yere indiği döngü"></canvas></div>
+</section>
+
+<section class="s" id="bilesenler">
+<div class="tx">
+<h2>Modelin üç temel girdisi</h2>
+<p>Emisyon envanteri, kirleticinin hangi kaynaktan, hangi türde, ne zaman ve hangi miktarda salındığını tanımlar ve birim zamandaki kütle olarak verilir.</p>
+<p>Meteorolojik alanlar taşınımı, karışımı ve dönüşümü denetler. Rüzgâr kirleticiyi taşır, türbülans karıştırır, sıcaklık ve güneş ışınımı tepkime hızlarını belirler, yağış ıslak birikimi sağlar, sınır tabaka yüksekliği ise kirleticinin dağıldığı hacmi sınırlar.</p>
+<p>Süreç denklemleri taşınımı, karışımı, gaz ve sıvı faz kimyasını, aerosol oluşumunu ve birikimi tanımlar. Bu üç girdinin birleşimiyle derişim alanı elde edilir.</p>
+<p class="note">Model çıktısının doğruluğu en zayıf girdinin doğruluğuyla sınırlıdır. Ayrıntılı bir kimya mekanizması hatalı bir emisyon envanterini telafi edemez. Bölgesel çalışmalarda en büyük belirsizlik çoğunlukla emisyon envanterinden kaynaklanmakta, kış inversiyonlarının etkili olduğu vadilerde ise meteorolojideki küçük sapmalar derişimde büyük hatalara yol açmaktadır.</p>
+<ul class="chips"><li data-t="E" tabindex="0" style="color:var(--orT)">Emisyon envanteri</li><li data-t="M" tabindex="0" style="color:var(--blT)">Meteorolojik alanlar</li><li data-t="S" tabindex="0" style="color:var(--teT)">Süreç denklemleri</li></ul>
+</div>
+<div class="fig"><canvas data-a="three" role="img" aria-label="Emisyon, meteoroloji ve süreç denklemlerinden akan noktaların modele girip derişim haritasına dönüştüğü şema"></canvas></div>
+</section>
+
+<section class="s" id="kutle">
+<div class="tx">
+<h2>Kütle korunumu ve kontrol hacmi</h2>
+<p>Bütün hava kalitesi modelleri kütle korunumu ilkesine dayanır. Bolu Ovası üzerinde tabanı yer yüzeyi, tavanı sınır tabaka olan bir kontrol hacmi ele alındığında hacimdeki kirletici kütlesi yalnızca emisyon, taşınım, kimyasal dönüşüm ve birikim yoluyla değişebilir.</p>
+<div class="f" data-tex="\frac{d\htmlClass{tm-M}{M}}{dt}=\htmlClass{tm-E}{E}+\htmlClass{tm-Fin}{F_{in}}-\htmlClass{tm-Fout}{F_{out}}+\htmlClass{tm-P}{P}-\htmlClass{tm-L}{L}"></div>
+<ul class="chips"><li data-t="M" tabindex="0" class="tm-M"><b>M</b>hacimdeki kütle, kg</li><li data-t="E" tabindex="0" class="tm-E"><b>E</b>emisyon hızı, kg/s</li><li data-t="Fin" tabindex="0" class="tm-Fin"><b>F</b>taşınım akıları</li><li data-t="P" tabindex="0" class="tm-P"><b>P</b>kimyasal üretim</li><li data-t="L" tabindex="0" class="tm-L"><b>L</b>kimyasal kayıp ve birikim</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Hacimdeki kütlenin zamana göre değişimi, hacme giren bütün akılar ile hacimden çıkan bütün akılar arasındaki farka eşittir. Kazançlar kayıpları aştığında kütle artar, kayıplar kazançları aştığında kütle azalır. CMAQ dahil üç boyutlu modeller bu dengenin çok sayıda hücre için yazılmış ve birbirine bağlanmış biçimidir.</p>
+<p>Canlandırmada hacimdeki kütle şu anda <strong id="mb-dm">artmaktadır</strong>. Emisyon, rüzgâr hızı ya da kayıp hızı değiştirildiğinde kütle kesikli çizgiyle gösterilen yeni denge değerine yönelmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="massbox" role="img" aria-label="Kontrol hacmi içinde parçacıkların bacadan girdiği, rüzgârla girip çıktığı, üretilip yere düştüğü canlı kütle dengesi"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Emisyon E</i> <output data-o="E"></output></span><input type="range" id="mb-E" data-k="E" min="0" max="12" step="0.5" value="5" data-d="1" data-u=" /s"></label>
+<label><span><i class="lt">Rüzgâr hızı</i> <output data-o="u"></output></span><input type="range" id="mb-u" data-k="u" min="0" max="5" step="0.1" value="1.5" data-d="1"></label>
+<label><span><i class="lt">Kayıp hızı k</i> <output data-o="k"></output></span><input type="range" id="mb-k" data-k="k" min="0" max="0.5" step="0.01" value="0.08" data-d="2" data-u=" /s"></label>
+</div></div>
+</section>
+
+<section class="s" id="kutular">
+<div class="tx">
+<h2>Üç boyutlu modelde hücreler arası bağlantı</h2>
+<p>Tek kutu yaklaşımı bütün ovayı tek bir ortalama derişimle temsil eder. Üç boyutlu Euler modelleri ise çalışma alanını hücrelere ayırır ve kütle dengesini her hücre için ayrı ayrı çözer.</p>
+<p>Bir hücreden çıkan akı komşu hücreye giren akıdır. Rüzgâr kirleticiyi hücreden hücreye taşır, türbülans komşu hücrelere yayar, kimyasal dönüşüm ise her hücrede o hücrenin koşullarıyla hesaplanır.</p>
+<p>Bolu uygulamasındaki 4 km çözünürlüklü iç alan yatayda on binlerce hücreden oluşmakta ve her hücrenin üzerinde çok sayıda düşey katman bulunmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="grid" role="img" aria-label="Izgara hücreleri arasında rüzgârla taşınan ve yayılan derişim haritası"></canvas>
+<div class="ctl"><label><span><i class="lt">Rüzgâr hızı</i> <output data-o="u"></output></span><input type="range" id="gr-u" data-k="u" min="0" max="3" step="0.1" value="1.5" data-d="1"></label></div></div>
+</section>
+
+<section class="s" id="cozum">
+<div class="tx">
+<h2>Birinci mertebe kayıp ve denge kütlesi</h2>
+<p>Kayıpların büyük bölümü derişimle orantılıdır ve <em>L</em> = <em>kM</em> biçiminde ifade edilebilir. Burada <em>k</em> birinci mertebe kayıp hız sabitidir. Taşınım ve kimyasal üretim ihmal edildiğinde kütle dengesinin analitik çözümü aşağıdaki gibidir.</p>
+<div class="f" data-tex="M(t)=\htmlClass{tm-Ek}{\frac{E}{k}}+\left(\htmlClass{tm-M0}{M_0}-\htmlClass{tm-Ek}{\frac{E}{k}}\right)e^{-\htmlClass{tm-k}{k}\,t}"></div>
+<ul class="chips"><li data-t="Ek" tabindex="0" class="tm-Ek"><b>E/k</b>denge kütlesi</li><li data-t="M0" tabindex="0" class="tm-M0"><b>M₀</b>başlangıç kütlesi</li><li data-t="k" tabindex="0" class="tm-k"><b>k</b>kayıp hız sabiti, s⁻¹</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Kütle, başlangıç değeri ile denge değeri arasındaki farkın üstel olarak azalmasıyla denge değerine yaklaşır. Bu fark her birim zamanda aynı oranda küçülür.</p>
+<p>Çözümden üç sonuç çıkmaktadır. Denge kütlesi emisyonla doğrusal olarak artar ve emisyonun iki katına çıkması denge kütlesini de iki katına çıkarır. Dengeye yaklaşma hızı <em>k</em> ile belirlenir. 1/<em>k</em> niceliği sistemin karakteristik zaman ölçeğidir ve bu sürenin sonunda başlangıç ile denge arasındaki farkın yaklaşık %63'ü kapanmış olur.</p>
+</div>
+<div class="fig"><canvas data-a="curve" role="img" aria-label="Kütlenin zamanla denge değerine üstel yaklaşımını çizen hareketli eğri"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Emisyon E</i> <output data-o="E"></output></span><input type="range" id="cv-E" data-k="E" min="0.5" max="10" step="0.5" value="4" data-d="1"></label>
+<label><span><i class="lt">Kayıp sabiti k</i> <output data-o="k"></output></span><input type="range" id="cv-k" data-k="k" min="0.05" max="0.6" step="0.01" value="0.2" data-d="2"></label>
+<label><span><i class="lt">Başlangıç M₀</i> <output data-o="M0"></output></span><input type="range" id="cv-M0" data-k="M0" min="0" max="120" step="1" value="0"></label>
+</div></div>
+</section>
+
+<section class="s" id="omur">
+<div class="tx">
+<h2>Atmosferik yaşam süresi</h2>
+<p>Bir kirleticinin ortalama yaşam süresi, sistemdeki kütlenin birim zamandaki kayba oranıyla tanımlanır. Kavram, musluğu ve gideri açık bir küvetle açıklanabilir. Musluk emisyonu, gider kaybı, küvetteki su ise kütleyi temsil eder. Su seviyesi yükseldikçe giderden çıkan akış artar ve giriş ile çıkış eşitlendiğinde seviye sabitlenir.</p>
+<div class="f" data-tex="\htmlClass{tm-tau}{\tau}=\frac{\htmlClass{tm-M}{M}}{\htmlClass{tm-L}{L}}=\frac{1}{\htmlClass{tm-k}{k}}"></div>
+<ul class="chips"><li data-t="tau" tabindex="0" class="tm-tau"><b>τ</b>ortalama yaşam süresi</li><li data-t="M" tabindex="0" class="tm-M"><b>M</b>sistemdeki kütle</li><li data-t="L" tabindex="0" class="tm-L"><b>L</b>birim zamandaki kayıp</li><li data-t="E" tabindex="0" class="tm-E"><b>E</b>emisyon</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Sistemdeki kütle birim zamandaki kayba bölündüğünde bir parçacığın sistemde ortalama ne kadar süre kaldığı elde edilir. Birinci mertebe kayıpta bu süre kayıp hız sabitinin tersine eşittir.</p>
+<p>Canlandırmada işaretlenen her damlanın kalış süresi farklıdır, ancak çok sayıda damlanın ortalaması 1/<em>k</em> değerine yaklaşmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="tub" role="img" aria-label="Musluk ve gideri olan küvette su seviyesinin dengeye geldiği ve işaretli bir damlanın kalış süresinin ölçüldüğü canlandırma"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Musluk E</i> <output data-o="E"></output></span><input type="range" id="tb-E" data-k="E" min="0.5" max="5" step="0.1" value="2" data-d="1"></label>
+<label><span><i class="lt">Gider k</i> <output data-o="k"></output></span><input type="range" id="tb-k" data-k="k" min="0.05" max="0.5" step="0.01" value="0.15" data-d="2" data-u=" /s"></label>
+</div></div>
+</section>
+
+<section class="s" id="mesafe">
+<div class="tx">
+<h2>Yaşam süresi ve taşınım mesafesi</h2>
+<p>Ortalama rüzgâr hızının <em>u</em> olduğu bir ortamda kirleticinin yaşam süresi boyunca kat ettiği ortalama mesafe <em>u</em> ile <em>τ</em> çarpımıyla tahmin edilir. Bu büyüklük bir kirletici için uygun model ölçeğinin belirlenmesinde ilk ölçüttür.</p>
+<div class="f" data-tex="\text{mesafe}\approx u\cdot\htmlClass{tm-tau}{\tau}"></div>
+<p>Yaz öğle saatlerinde birkaç saatlik yaşam süresine sahip olan NO₂ kent ve bölge ölçeğinde kalmaktadır. Birikim modundaki PM₂.₅ 3 ile 10 günlük yaşam süresiyle binlerce kilometre taşınabilmekte ve bölgesel ya da kıtasal ölçekte model gerektirmektedir. Yaklaşık 9 ile 10 yıllık yaşam süresine sahip CH₄ ise küresel ölçekte karışmaktadır.</p>
+<p class="rd">Grafikte yatay eksen logaritmiktir. Rüzgâr hızı azaltıldığında kısa ömürlü türlerin taşınım mesafesi kaynak çevresiyle sınırlı kalırken uzun ömürlü türlerin mesafesi büyük ölçekli kalmayı sürdürmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="dist" role="img" aria-label="Kirleticilerin yaşam süresine göre kat edebileceği mesafeyi logaritmik eksende gösteren çubuklar"></canvas>
+<div class="ctl"><label><span><i class="lt">Rüzgâr hızı u</i> <output data-o="u"></output></span><input type="range" id="ds-u" data-k="u" min="1" max="10" step="0.5" value="5" data-d="1" data-u=" m/s"></label></div></div>
+</section>
+
+<section class="s" id="bolu">
+<div class="tx">
+<h2>Bolu Ovası için kutu modeli hesabı</h2>
+<p>Ova yaklaşık 10 km × 8 km boyutlarında bir kutu olarak ele alınmıştır. Konut ısınmasından gece boyunca saatte 30 kg PM₂.₅ salındığı, rüzgârın durgun ve kayıpların ihmal edilebilir olduğu varsayılmıştır.</p>
+<div class="f" data-tex="\Delta C=\frac{\htmlClass{tm-E}{E}\cdot t}{A\cdot \htmlClass{tm-H}{H}}"></div>
+<div class="calc" aria-live="polite">
+<div><span>biriken kütle E·t</span><span><b id="b-m">300</b> kg</span></div>
+<div><span>kutu hacmi A·H</span><span><b id="b-v">8</b>·10⁹ m³</span></div>
+<div><span>derişim artışı</span><span class="big"><span id="b-c">37</span> µg/m³</span></div></div>
+<p class="rd"><strong>Denklemin anlamı.</strong> Derişim artışı, gece boyunca biriken kütlenin kutu hacmine bölünmesiyle elde edilir. Sınır tabaka 100 m'den 50 m'ye indiğinde aynı kütle yarı hacimde kalmakta ve derişim artışı 37 µg/m³'ten 75 µg/m³'e çıkmaktadır. Emisyon değişmeden yalnızca meteorolojik koşulların değişmesi derişimi iki katına çıkarmaktadır.</p>
+<p>Bu basit hesap, Bolu'daki kış kirliliğinin meteorolojik koşullara yüksek duyarlılığını göstermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="bolu" role="img" aria-label="Ova üstündeki kutunun yüksekliği değiştikçe aynı miktardaki dumanın sıkışıp yoğunlaştığı canlandırma"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Sınır tabaka H</i> <output data-o="H"></output></span><input type="range" id="bl-H" data-k="H" min="30" max="400" step="10" value="100" data-u=" m"></label>
+<label><span><i class="lt">Emisyon E</i> <output data-o="E"></output></span><input type="range" id="bl-E" data-k="E" min="10" max="60" step="1" value="30" data-u=" kg/sa"></label>
+<label><span><i class="lt">Gece süresi t</i> <output data-o="h"></output></span><input type="range" id="bl-h" data-k="h" min="2" max="14" step="1" value="10" data-u=" sa"></label>
+</div></div>
+</section>
+
+<section class="s" id="kaynak">
+<div class="tx">
+<h2>Kaynak yönelimli modeller ve alıcı modelleri</h2>
+<p>Kaynak yönelimli modeller emisyondan başlayarak derişimi hesaplar. Emisyon, meteoroloji ve süreçler bilindiğinde derişim alanı elde edilir. Gauss modelleri, Lagrange modelleri ve CMAQ gibi kimyasal taşınım modelleri bu gruptadır ve geleceğe yönelik senaryo üretebilmektedir.</p>
+<p>Alıcı modelleri ölçülen derişimden başlayarak kaynağa ulaşır. Bir istasyonda toplanan örneklerin kimyasal bileşimi kaynak profillerinin istatistiksel karışımı olarak çözülür. Kimyasal kütle dengesi (CMB) ve pozitif matris ayrıştırması (PMF) bu gruptadır. Bu modeller emisyon envanteri gerektirmez, ancak sonuçları yalnızca ölçüm noktası ve ölçüm dönemi için geçerlidir.</p>
+<p class="note">Bolu çalışmasında CMAQ-ISAM ile hesaplanan kaynak payları PMF3D faktör katkılarıyla karşılaştırılacaktır. İki bağımsız yöntemin uyumu sonuçlara güveni artırmakta, uyumsuzluk ise emisyon envanterindeki eksiklikler gibi yeni bilgiler sağlamaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="srcrec" role="img" aria-label="Üstte emisyondan derişim haritasına, altta filtre örneğinden kaynak paylarına giden iki yönlü akış"></canvas></div>
+</section>
+
+<section class="s" id="euler">
+<div class="tx">
+<h2>Euler ve Lagrange yaklaşımları</h2>
+<p>Euler yaklaşımında uzay sabit bir ızgaraya bölünür ve her hücredeki derişimin zamanla değişimi izlenir. Gözlemci akışa göre sabittir. CMAQ, CAMx, WRF-Chem ve küresel modeller Euler modelleridir.</p>
+<p>Lagrange yaklaşımında akışla birlikte hareket eden hava parselleri ya da parçacıklar izlenir. Gözlemci akışla birlikte hareket eder. HYSPLIT ve FLEXPART bu gruptadır.</p>
+<p>Euler modelleri doğrusal olmayan kimyayı doğal olarak çözer, çünkü bir hücrede farklı kaynaklardan gelen bütün türler birlikte bulunur. Lagrange modelleri sayısal yayılmadan etkilenmez, tek bir kaynağın etkisini keskin biçimde izler ve geriye doğru çalıştırıldığında bir ölçümü etkileyen bölgeleri belirleyebilir.</p>
+</div>
+<div class="fig"><canvas data-a="eulag" role="img" aria-label="Aynı duman bulutunun üstte sabit ızgara hücrelerinde, altta birlikte hareket eden bir parselle izlenmesi"></canvas></div>
+</section>
+
+<section class="s" id="cevrim">
+<div class="tx">
+<h2>Çevrimdışı ve çevrimiçi model bağlantısı</h2>
+<p>Çevrimdışı yaklaşımda meteoroloji modeli önce çalıştırılır ve çıktısı saklanır. Kimyasal taşınım modeli bu çıktıyı girdi olarak okur. Bolu ve Iğdır uygulamalarında kullanılan WRF ve CMAQ zinciri bu biçimdedir. Yaklaşımın üstünlüğü tek bir meteoroloji koşusu üzerinde çok sayıda emisyon senaryosunun düşük maliyetle denenebilmesidir.</p>
+<p>Bu yaklaşımda kirleticilerin meteorolojiye etkisi hesaba katılmaz. Yoğun bir aerosol tabakasının güneş ışınımını azaltarak sınır tabakayı inceltmesi bu etkilerin başında gelir.</p>
+<p>Çevrimiçi yaklaşımda meteoroloji ve kimya aynı zaman adımında birlikte çözülür ve karşılıklı etkileşim hesaba katılır. WRF-Chem bu yaklaşımın en yaygın örneğidir. Fiziksel tutarlılığı daha yüksektir, ancak hesap maliyeti artmakta ve her senaryoda meteorolojinin yeniden çözülmesi gerekmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="online" role="img" aria-label="Üstte tek yönlü WRF ve CMAQ akışı, altta meteoroloji ile kimyanın birbirini etkilediği döngü ve aerosolün güneşi kesmesi"></canvas></div>
+</section>
+
+<section class="s" id="veri">
+<div class="tx">
+<h2>İstatistiksel ve veri güdümlü modeller</h2>
+<p>Bu modeller fiziksel süreçleri açıkça çözmez ve derişim ile açıklayıcı değişkenler arasındaki ilişkiyi ölçüm verisinden öğrenir. Arazi kullanım regresyonu, kriging, makine öğrenmesi yöntemleri ve uydu verisinden yer seviyesi PM₂.₅ tahmini bu gruptadır.</p>
+<p>Veri yoğunluğunun yüksek olduğu durumlarda bu modellerle başarılı tahminler elde edilmektedir. Iğdır çalışmasında kullanılan uydu tabanlı PM₂.₅ ürünü bu tür bir modelin çıktısıdır.</p>
+<p class="rd">Canlandırmada istasyon değerleri uzaklıkla ters orantılı ağırlıklandırmayla alana dağıtılmaktadır. Gösterilen değerler temsilîdir.</p>
+</div>
+<div class="fig"><canvas data-a="krig" role="img" aria-label="Dağınık istasyon noktalarından çevreye doğru yayılarak dolan derişim haritası"></canvas></div>
+</section>
+
+<section class="s" id="olcek">
+<div class="tx">
+<h2>Mekânsal ölçek ve model seçimi</h2>
+<p>Atmosferik süreçler milimetre ölçeğindeki türbülans girdaplarından gezegen ölçeğindeki dalgalara kadar uzanır. Tek bir modelin bütün ölçekleri çözmesi mümkün olmadığından her model sınıfı belirli bir ölçek aralığı için geliştirilmiştir.</p>
+<p>Bir sanayi bacasının çevresindeki yerleşimlere etkisi için birkaç kilometrelik bir Gauss modeli yeterlidir ve bu ölçekte CMAQ gereksiz bir hesap yükü getirir. Bir kentin kış kirliliğinin kaynaklarının belirlenmesi yerel emisyonu, bölgesel taşınımı ve ikincil aerosol oluşumunu birlikte çözen bölgesel bir model gerektirir. Arktik'e ulaşan kirliliğin kaynak bölgelerinin belirlenmesinde ise binlerce kilometrelik Lagrange modelleri ya da küresel modeller kullanılır.</p>
+<p class="rd">Grafikteki sarı şerit bu üç örnek ölçeği sırayla göstermekte ve ilgili ölçeği kapsayan model sınıflarını vurgulamaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="scales" role="img" aria-label="Model sınıflarının uygulandığı ölçekleri logaritmik eksende gösteren ve üç örnek soruyu sırayla vurgulayan çubuk grafik"></canvas></div>
+</section>
+
+<section class="s" id="cozunurluk">
+<div class="tx">
+<h2>Model çözünürlüğü ve temsil hatası</h2>
+<p>Euler modellerinde çözünürlük hücre boyutuna karşılık gelir. 12 km'lik bir hücre Bolu kentini ve çevresindeki yerleşimleri tek bir ortalama değerle temsil ederken 4 km'lik hücrelerde kent merkezi ile ova kenarları ayrılabilmektedir.</p>
+<p>Hücre ortalaması hem araziyi hem de derişim alanını yumuşatır. Vadi tabanı modelde gerçek yüksekliğinin üzerinde temsil edilir ve kent merkezindeki keskin derişim tepesi hücre geneline dağılarak düşer. İstasyon ise tek bir noktayı temsil ettiğinden model doğru çalışsa bile istasyon ölçümünün altında kalabilir. Bu fark temsil hatası olarak adlandırılır.</p>
+<p class="note">Bolu uygulamasında 12 km çözünürlüklü dış alan Balkanlar'dan Doğu Anadolu'ya, 4 km çözünürlüklü iç alan Sakarya, Düzce, Bolu ve Ankara'ya uzanmaktadır. Seçilen hücre boyutunda hesap maliyeti 12 km çözünürlüğün <strong id="res-c">27 katı</strong> kadardır. Hücre boyutunun üçte birine indirilmesi maliyeti yaklaşık 27 kat artırmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="res" role="img" aria-label="Gerçek arazi ve derişim eğrisinin seçilen hücre boyutuna göre basamaklı ortalamaya dönüştüğü kesit"></canvas>
+<div class="ctl"><label><span><i class="lt">Hücre boyutu</i> <output data-o="r"></output></span><input type="range" id="rs-r" data-k="r" min="0" max="2" step="1" value="1" data-f="resF"></label></div></div>
+</section>
+
+<section class="s" id="hatalar">
+<div class="tx">
+<h2>Model hatalarının kaynakları</h2>
+<p>Model sonucu ile ölçüm arasındaki fark dört kaynaktan doğabilir. Girdi hatası emisyon, meteoroloji ya da sınır koşullarındaki yanlışlıklardan kaynaklanır. Odun yakımının envanterde eksik ya da yanlış konumlandırılmış olması bu türden bir hatadır.</p>
+<p>Yapısal hata, süreç denklemlerinin ya da parametrizasyonların gerçek süreçleri eksik temsil etmesinden doğar. Sınır tabaka şemasının gece inversiyonunu olduğundan kalın hesaplaması bu gruptadır.</p>
+<p>Sayısal hata denklemlerin çözümünde yapılan yaklaşımlardan kaynaklanır. Kaynak çevresinde derişimin sayısal yayılmayla dağılması bunun tipik örneğidir.</p>
+<p>Temsil hatası hücre ortalaması ile nokta ölçümü arasındaki farktan doğar. 16 km²'lik bir hücrede yerleşim, tarım alanı, orman ve otoyol birlikte bulunabilmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="errors" role="img" aria-label="Dört hata kaynağını ayrı küçük canlandırmalarla gösteren dört panel"></canvas></div>
+</section>
+
+<section class="s" id="dongu">
+<div class="tx">
+<h2>Modelleme çalışmasının aşamaları</h2>
+<p>Modelleme çalışması sorunun tanımlanmasıyla başlar. Bolu çalışmasında soru, kış dönemi PM₂.₅ derişiminin konut ısınması, trafik, sanayi, tarımsal yakma ve bölge dışı taşınım arasındaki dağılımı ve bu dağılımın PMF3D sonuçlarıyla uyumudur. Ardından model ve yapılandırma seçilir, girdiler hazırlanır, meteoroloji doğrulanır, temel koşu ölçümlerle değerlendirilir, duyarlılık ve senaryo koşuları yapılır ve sonuçlar sınırlılıklarıyla birlikte yorumlanır.</p>
+<p>Bu aşamalar arasında en sık atlanan adım meteorolojinin doğrulanmasıdır. Kimyasal sonuçlar ölçümlerden saptığında hata çoğunlukla emisyon envanterinde aranmaktadır. Oysa sapmanın nedeni yanlış rüzgâr yönü ya da gece sınır tabakasının olduğundan kalın hesaplanması olabilir.</p>
+<p class="note">Iğdır uygulamasında bu nedenle önce yalnızca WRF ile kısa bir test koşusu yapılmış ve sınır tabaka yüksekliği ERA5 ile karşılaştırılmıştır.</p>
+</div>
+<div class="fig"><canvas data-a="cycle" role="img" aria-label="Yedi adımlı modelleme döngüsünde ilerleyen bir işaret ve vurgulanan meteoroloji doğrulama adımı"></canvas></div>
+</section>
+
+<!-- ============ BÖLÜM 2 ============ -->
+<section class="s cover" id="katmanlar">
+<div class="tx">
+<p class="ch">Bölüm 2 · Atmosferin yapısı ve termodinamiği</p>
+<h1>Atmosferin yapısı ve termodinamiği</h1>
+<p class="lead">Atmosfer, sıcaklığın yükseklikle değişimine göre katmanlara ayrılır. Hava kalitesi açısından en önemli katman, kutuplarda yaklaşık 8 km, ekvatorda yaklaşık 16 km yüksekliğe uzanan troposferdir. Atmosfer kütlesinin yaklaşık %80'i, su buharının neredeyse tamamı ve kirleticilerin büyük bölümü bu katmanda bulunur.</p>
+<p>Troposferde sıcaklık kilometre başına ortalama 6,5 °C azalır. Yüzeyde ısınan hava üstündeki daha soğuk havadan hafif kaldığı için yükselir ve bu durum düşey karışımı kolaylaştırır. Stratosferde ise ozonun morötesi ışınımı soğurması nedeniyle sıcaklık yükseklikle artar ve düşey karışım engellenir. Stratosfere ulaşan volkanik sülfat bu nedenle aylarca ve yıllarca kalabilir.</p>
+<p class="rd">Troposferin en alt kesimi, yeryüzünün etkisini doğrudan hisseden atmosferik sınır tabakadır. Kalınlığı gündüz birkaç kilometreye ulaşırken gece birkaç on metreye inebilir. Kirleticiler bu katmanda salınır, karışır ve solunur.</p>
+</div>
+<div class="fig"><canvas data-a="layers" role="img" aria-label="Yükseklikle sıcaklık profilinin çizildiği, troposfer, tropopoz ve stratosferin gösterildiği grafik"></canvas></div>
+</section>
+
+<section class="s" id="gaz">
+<div class="tx">
+<h2>İdeal gaz yasası ve sanal sıcaklık</h2>
+<p>Atmosferdeki hava ideal gaz olarak ele alınabilir. Basınç moleküllerin kap çeperlerine çarpmasının sonucudur ve birim hacimdeki molekül sayısı ile moleküllerin ortalama hızıyla artar. Molekül sayısı yoğunlukla, ortalama hız ise sıcaklıkla belirlenir.</p>
+<div class="f" data-tex="\htmlClass{tm-p}{p}=\htmlClass{tm-rho}{\rho}\,R_d\,\htmlClass{tm-T}{T}"></div>
+<ul class="chips"><li data-t="p" tabindex="0" class="tm-p"><b>p</b>basınç, Pa</li><li data-t="rho" tabindex="0" class="tm-rho"><b>ρ</b>yoğunluk, kg/m³</li><li data-t="T" tabindex="0" class="tm-T"><b>T</b>mutlak sıcaklık, K</li><li tabindex="0"><b>R<sub>d</sub></b>kuru havanın gaz sabiti, 287 J kg⁻¹ K⁻¹</li></ul>
+<p>Su buharının mol kütlesi 18 g/mol, kuru havanınki 29 g/mol olduğundan nemli hava aynı sıcaklıktaki kuru havadan hafiftir. Bu etki sanal sıcaklıkla hesaba katılır. Sanal sıcaklık, nemli havayla aynı yoğunluğa sahip kuru havanın sıcaklığıdır.</p>
+<div class="f" data-tex="\htmlClass{tm-Tv}{T_v}\approx \htmlClass{tm-T}{T}\,(1+0{,}61\,\htmlClass{tm-q}{q})"></div>
+<p class="rd"><strong>Denklemin anlamı.</strong> Nemli hava, sıcaklığı biraz daha yüksek bir kuru hava gibi davranır. Kış koşullarında özgül nem birkaç g/kg düzeyinde olduğundan fark derecenin kesirleri kadardır, ancak kaldırma kuvvetini değiştirdiği için sınır tabaka hesaplarında önem taşır.</p>
+</div>
+<div class="fig"><canvas data-a="gas" role="img" aria-label="Kutuda sıcaklığa göre hızlanan moleküller ve canlı hesaplanan basınç ile sanal sıcaklık"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Sıcaklık T</i> <output data-o="T"></output></span><input type="range" id="gs-T" data-k="T" min="230" max="320" step="1" value="290" data-u=" K"></label>
+<label><span><i class="lt">Yoğunluk ρ</i> <output data-o="rho"></output></span><input type="range" id="gs-rho" data-k="rho" min="0.6" max="1.4" step="0.05" value="1.2" data-d="2" data-u=" kg/m³"></label>
+<label><span><i class="lt">Özgül nem q</i> <output data-o="q"></output></span><input type="range" id="gs-q" data-k="q" min="0" max="20" step="0.5" value="3" data-d="1" data-u=" g/kg"></label>
+</div></div>
+</section>
+
+<section class="s" id="hidrostatik">
+<div class="tx">
+<h2>Hidrostatik denge</h2>
+<p>İnce bir hava tabakası, üzerindeki havanın ağırlığı ile alt yüzeyine etkiyen basınç arasında dengededir. Büyük ölçekte geçerli olan bu dengeye hidrostatik denge denir. Yükseklik arttıkça üstte kalan hava kütlesi azaldığından basınç da azalır.</p>
+<div class="f" data-tex="\frac{\htmlClass{tm-dp}{\partial p}}{\partial z}=-\htmlClass{tm-rg}{\rho g}"></div>
+<ul class="chips"><li data-t="dp" tabindex="0" class="tm-dp"><b>∂p/∂z</b>basıncın yükseklikle değişimi</li><li data-t="rg" tabindex="0" class="tm-rg"><b>ρg</b>birim hacmin ağırlığı</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Birim yükseklik artışında basınç, o yükseklik aralığındaki havanın ağırlığı kadar azalır. Eksi işareti basıncın yükseklikle azaldığını gösterir.</p>
+<p>Durum üst üste yığılmış yataklara benzer. En alttaki yatak üzerindeki bütün yatakları taşır ve en fazla sıkışan odur. Benzer biçimde hava yüzeye yakın kesimde daha yoğun, yukarıda daha seyrektir.</p>
+<p class="note">Birkaç kilometrenin altındaki çözünürlüklerde, dağ dalgalarında ve konvektif bulutlarda düşey ivme ihmal edilemez. WRF gibi bölgesel modeller bu nedenle hidrostatik olmayan denklemleri çözmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="hydro" role="img" aria-label="Hava sütununda alttan itiş ile ağırlığın dengelendiği dilim ve yatak yığını benzetmesi"></canvas></div>
+</section>
+
+<section class="s" id="basinc">
+<div class="tx">
+<h2>Basıncın yükseklikle üstel azalması</h2>
+<p>Hidrostatik denge ideal gaz yasasıyla birleştirilip sıcaklık sabit kabul edildiğinde basıncın yükseklikle üstel olarak azaldığı bulunur.</p>
+<div class="f" data-tex="p(z)=p_0\exp\!\left(-\frac{z}{\htmlClass{tm-Hs}{H_s}}\right),\qquad \htmlClass{tm-Hs}{H_s}=\frac{R_d\,\htmlClass{tm-T}{T}}{g}"></div>
+<ul class="chips"><li data-t="Hs" tabindex="0" class="tm-Hs"><b>H<sub>s</sub></b>ölçek yüksekliği</li><li data-t="T" tabindex="0" class="tm-T"><b>T</b>sıcaklık</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Ölçek yüksekliği kadar yükselindiğinde basınç e ≈ 2,72 oranında azalır. 270 K sıcaklıkta ölçek yüksekliği yaklaşık 7900 m'dir. Soğuk hava daha yoğun olduğundan basınç yükseklikle daha hızlı düşer.</p>
+<p class="note">Yaklaşık 743 m yükseklikteki Bolu istasyonunda, deniz seviyesi basıncı 1013 hPa alındığında basınç yaklaşık 922 hPa'dır. Aynı karışım oranı bu basınçta deniz seviyesine göre yaklaşık %9 daha düşük kütle derişimine karşılık gelir. Bu fark ppb biriminden µg/m³ birimine dönüşümde dikkate alınmalıdır.</p>
+</div>
+<div class="fig"><canvas data-a="pz" role="img" aria-label="Basıncın yükseklikle üstel azalmasını gösteren eğri ve seçilen yükseklikteki basınç"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Sıcaklık T</i> <output data-o="T"></output></span><input type="range" id="pz-T" data-k="T" min="230" max="310" step="1" value="270" data-u=" K"></label>
+<label><span><i class="lt">Yükseklik z</i> <output data-o="z"></output></span><input type="range" id="pz-z" data-k="z" min="0" max="5000" step="1" value="743" data-u=" m"></label>
+</div></div>
+</section>
+
+<section class="s" id="adyabatik">
+<div class="tx">
+<h2>Termodinamiğin birinci yasası ve adyabatik soğuma</h2>
+<p>Çevresiyle ısı alışverişi yapmadan yükselen bir hava parseli çevre basıncının azalması nedeniyle genişler. Genişleme sırasında çevresine iş yapar ve bu işin enerjisi parselin iç enerjisinden karşılanır. Sonuç olarak parsel soğur. Birim kütle için birinci yasa aşağıdaki gibi yazılır.</p>
+<div class="f" data-tex="dq=\htmlClass{tm-cp}{c_p}\,dT-\frac{1}{\rho}\,dp"></div>
+<p>Adyabatik süreçte d<em>q</em> sıfırdır. Bu koşul hidrostatik denklemle birleştirildiğinde kuru parselin yükseklikle soğuma hızı elde edilir.</p>
+<div class="f" data-tex="\htmlClass{tm-G}{\Gamma_d}=-\frac{dT}{dz}=\frac{g}{\htmlClass{tm-cp}{c_p}}\approx 9{,}8\ \text{K km}^{-1}"></div>
+<ul class="chips"><li data-t="G" tabindex="0" class="tm-G"><b>Γ<sub>d</sub></b>kuru adyabatik azalma oranı</li><li tabindex="0" class="tm-cp"><b>c<sub>p</sub></b>sabit basınçta özgül ısı, 1004 J kg⁻¹ K⁻¹</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Yükselen kuru bir parsel her kilometrede yaklaşık 9,8 °C soğur. Doymuş parselde yoğuşmayla açığa çıkan gizli ısı soğumayı yavaşlatır ve nemli adyabatik azalma oranı alt troposferde 4 ile 7 K/km arasında değişir.</p>
+</div>
+<div class="fig"><canvas data-a="adiab" role="img" aria-label="Yükselirken genişleyen ve soğuyan hava parseli ile yanında termometre"></canvas>
+<div class="ctl">
+<div class="seg"><button data-mode="dry" class="on">Kuru parsel</button><button data-mode="wet">Nemli parsel</button></div>
+<label><span><i class="lt">Yerdeki sıcaklık</i> <output data-o="T0"></output></span><input type="range" id="ad-T0" data-k="T0" min="0" max="30" step="1" value="20" data-u=" °C"></label>
+</div></div>
+</section>
+
+<section class="s" id="teta">
+<div class="tx">
+<h2>Potansiyel sıcaklık</h2>
+<p>Farklı yüksekliklerdeki havanın sıcaklıklarının doğrudan karşılaştırılması yanıltıcıdır, çünkü yukarıdaki hava kısmen yalnızca düşük basınç nedeniyle soğuktur. Potansiyel sıcaklık, bir parselin adyabatik olarak 1000 hPa basınca indirildiğinde sahip olacağı sıcaklık olarak tanımlanır.</p>
+<div class="f" data-tex="\htmlClass{tm-th}{\theta}=\htmlClass{tm-T}{T}\left(\frac{p_0}{p}\right)^{R_d/c_p},\qquad \frac{R_d}{c_p}\approx 0{,}286"></div>
+<ul class="chips"><li data-t="th" tabindex="0" class="tm-th"><b>θ</b>potansiyel sıcaklık, K</li><li tabindex="0" class="tm-T"><b>T</b>parselin bulunduğu yerdeki sıcaklık</li><li tabindex="0"><b>p₀</b>referans basınç, 1000 hPa</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> 1000 hPa basınca indirilen parsel sıkışarak ısınır ve potansiyel sıcaklığa ulaşır. Kuru adyabatik süreçlerde parselin sıcaklığı değişirken potansiyel sıcaklığı korunur. Bu nedenle potansiyel sıcaklığın yükseklikle değişimi atmosferin kararlılığını doğrudan gösterir.</p>
+<p class="note">WRF'nin temel termodinamik değişkeni potansiyel sıcaklıktır. Model çıktısındaki T değişkeni potansiyel sıcaklıktan 300 K çıkarılarak saklanmaktadır ve sıklıkla gerçek sıcaklıkla karıştırılmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="theta" role="img" aria-label="Üstteki B parselinin asansörle 1000 hPa'ya indirilip ısındığı ve A ile karşılaştırıldığı canlandırma"></canvas>
+<div class="ctl">
+<label><span><i class="lt">A'nın sıcaklığı (1000 hPa)</i> <output data-o="TA"></output></span><input type="range" id="th-TA" data-k="TA" min="-10" max="30" step="1" value="10" data-u=" °C"></label>
+<label><span><i class="lt">B'nin basıncı</i> <output data-o="pB"></output></span><input type="range" id="th-pB" data-k="pB" min="500" max="950" step="10" value="850" data-u=" hPa"></label>
+<label><span><i class="lt">B'nin sıcaklığı</i> <output data-o="TB"></output></span><input type="range" id="th-TB" data-k="TB" min="-30" max="20" step="1" value="2" data-u=" °C"></label>
+</div></div>
+</section>
+
+<section class="s" id="kararlilik">
+<div class="tx">
+<h2>Atmosferik kararlılık</h2>
+<p>Kararlılık, dengesinden uzaklaştırılan bir hava parselinin eski konumuna dönme ya da uzaklaşma eğilimidir. Yukarı itilen parsel kuru adyabatik olarak soğur. Yeni konumunda çevresinden sıcak kalan parsel hafif olduğu için yükselmeyi sürdürür ve atmosfer kararsızdır. Çevresinden soğuk kalan parsel ağırlaşarak eski konumuna döner ve atmosfer kararlıdır. Çevresiyle aynı sıcaklıktaki parsel bulunduğu konumda kalır ve atmosfer nötrdür.</p>
+<div class="f" data-tex="\htmlClass{tm-N}{N^2}=\frac{g}{\theta}\,\htmlClass{tm-G}{\frac{\partial\theta}{\partial z}}"></div>
+<ul class="chips"><li data-t="N" tabindex="0" class="tm-N"><b>N</b>Brunt-Väisälä frekansı</li><li data-t="G" tabindex="0" class="tm-G"><b>∂θ/∂z</b>potansiyel sıcaklığın yükseklikle değişimi</li></ul>
+<div class="calc" aria-live="polite"><div><span>durum</span><span id="st-s">kararlı</span></div><div><span>N²</span><span id="st-n2">…</span></div><div><span>salınım periyodu 2π/N</span><span id="st-p">…</span></div></div>
+<p class="rd"><strong>Denklemin anlamı.</strong> Potansiyel sıcaklık yükseklikle artıyorsa N² pozitiftir ve parsel denge konumu etrafında salınır. Kararlı atmosferde N tipik olarak 0,01 s⁻¹ mertebesindedir ve salınım periyodu yaklaşık 10 dakikadır. Güçlü kış inversiyonlarında N 0,03 ile 0,05 s⁻¹ değerlerine ulaşır.</p>
+</div>
+<div class="fig"><canvas data-a="stab" role="img" aria-label="Sıcaklık profili grafiği ve yanında itilen parselin salındığı ya da kaçtığı hava sütunu"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Çevrenin dT/dz</i> <output data-o="G"></output></span><input type="range" id="st-G" data-k="G" min="-15" max="40" step="0.5" value="-6.5" data-d="1" data-u=" K/km"></label>
+<div class="seg"><button class="btn" data-act="push">Parseli yeniden it</button></div>
+</div></div>
+</section>
+
+<section class="s" id="duman">
+<div class="tx">
+<h2>Kararlılık sınıfları ve duman biçimi</h2>
+<p>Kararlılığın duman dağılımına etkisi baca dumanının biçiminde doğrudan izlenebilir. Aynı baca ve aynı rüzgâr hızında farklı sıcaklık profilleri belirgin biçimde farklı duman biçimleri oluşturur.</p>
+<p>Potansiyel sıcaklığın yükseklikle azaldığı kararsız atmosferde güçlü düşey karışım dumanı geniş salınımlarla dağıtır ve hızla seyreltir. Potansiyel sıcaklığın sabit kaldığı nötr atmosferde karışım mekanik türbülansla sınırlıdır ve duman koni biçiminde genişler. Potansiyel sıcaklığın yükseklikle arttığı kararlı atmosferde düşey karışım bastırılır.</p>
+<p>Sıcaklığın yükseklikle arttığı inversiyon tabakasında karışım neredeyse durur ve kirletici tabakanın altında birikir.</p>
+<p class="note">Bolu Ovası'nda bir kış sabahı yerde −5 °C, 200 m yükseklikte +3 °C ölçüldüğünde sıcaklık gradyanı 40 K/km, potansiyel sıcaklık gradyanı yaklaşık 50 K/km olmaktadır. Bu koşulda N² yaklaşık 1,8·10⁻³ s⁻², N yaklaşık 0,042 s⁻¹ bulunur ve çok güçlü bir kararlılığa karşılık gelir. Konut bacalarından çıkan duman birkaç on metre yükseldikten sonra kaldırma kuvvetini yitirir ve ova içinde yatay olarak yayılır.</p>
+</div>
+<div class="fig"><canvas data-a="plume" role="img" aria-label="Bacadan çıkan dumanın seçilen kararlılık durumuna göre biçim değiştirdiği canlandırma"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="kararsiz" class="on">Kararsız</button><button data-mode="notr">Nötr</button><button data-mode="kararli">Kararlı</button><button data-mode="inv">İnversiyon</button></div></div></div>
+</section>
+
+<section class="s" id="inversiyon">
+<div class="tx">
+<h2>İnversiyon türleri</h2>
+<p>Işınımsal inversiyon açık ve rüzgârsız gecelerde yüzeyin uzun dalga ışınımla hızla soğumasıyla oluşur. Kışın, uzun gecelerde ve karla kaplı yüzeylerde güçlenir ve gün doğumundan sonra yüzeyin ısınmasıyla bozulur.</p>
+<p>Çökme inversiyonu yüksek basınç alanlarında geniş bir bölgede yavaşça çöken havanın adyabatik olarak ısınmasıyla birkaç yüz metre ile iki kilometre arasında oluşur ve antisiklonik kış dönemlerinde günlerce sürebilir. Cephesel inversiyon sıcak hava kütlesinin soğuk hava kütlesinin üzerine kaymasıyla oluşur.</p>
+<p>Vadi soğuk hava havuzu, yamaçlarda soğuyan yoğun havanın katabatik akışla vadi tabanına inmesi ve orada birikmesiyle oluşur. Çanak biçimli ovalarda bu havuz gündüz de dağılmayabilir. Bolu, Ankara, Erzurum ve Iğdır'da kış kirliliğinin temel meteorolojik nedeni bu yapıdır.</p>
+<p class="note">Bolu Ovası'nda kış antisiklonlarında çökme inversiyonu ile vadi soğuk hava havuzu üst üste binmektedir. WRF'nin bu yapıyı çözebilmesi için en alt model katmanı 20 m kalınlığında seçilmiş ve düşey katman sayısı 45'e çıkarılmıştır.</p>
+</div>
+<div class="fig"><canvas data-a="inv" role="img" aria-label="Dört inversiyon türünü sırayla canlandıran kesit ve yanında sıcaklık profili"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="rad" class="on">Işınımsal</button><button data-mode="sub">Çökme</button><button data-mode="front">Cephesel</button><button data-mode="pool">Soğuk hava havuzu</button></div></div></div>
+</section>
+
+<section class="s" id="nem">
+<div class="tx">
+<h2>Nem, doyma ve bağıl nem</h2>
+<p>Havanın taşıyabileceği en yüksek su buharı miktarı sıcaklıkla üstel olarak artar. Bu sınır doyma buhar basıncı olarak tanımlanır ve Clausius-Clapeyron bağıntısının yaklaşık bir biçimi olan Magnus formülüyle hesaplanır.</p>
+<div class="f" data-tex="\htmlClass{tm-es}{e_s(T)}\approx 6{,}112\,\exp\!\left(\frac{17{,}67\,T}{T+243{,}5}\right)"></div>
+<ul class="chips"><li data-t="es" tabindex="0" class="tm-es"><b>e<sub>s</sub></b>doyma buhar basıncı, hPa</li><li tabindex="0" class="tm-T"><b>T</b>sıcaklık, °C</li><li data-t="RH" tabindex="0" class="tm-RH"><b>RH</b>bağıl nem, e/e<sub>s</sub></li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Doyma buhar basıncı 0 °C'de yaklaşık 6,1 hPa, 20 °C'de yaklaşık 23,4 hPa'dır. Buhar miktarı sabit kalırken hava soğuduğunda bağıl nem artar, çiy noktasında %100'e ulaşır ve sis oluşumu başlar.</p>
+<p>Bağıl nem hava kalitesini iki yolla etkiler. Amonyum nitrat, amonyum sülfat ve deniz tuzu gibi higroskopik parçacıklar yüksek nemde su alarak büyür ve hem ışık saçılımları hem de ölçülen kütleleri değişir. Sisli kış günlerinde sıvı faz kimyası hızlanır ve SO₂'nin sülfata dönüşümü belirgin biçimde artar. Kış sislerinde gözlenen ani PM₂.₅ artışlarının nedenlerinden biri bu süreçtir.</p>
+</div>
+<div class="fig"><canvas data-a="magnus" role="img" aria-label="Doyma buhar basıncı eğrisi, çiy noktası ve nem arttıkça şişen parçacık ile sislenen kavanoz"></canvas>
+<div class="ctl">
+<label><span><i class="lt">Hava sıcaklığı T</i> <output data-o="T"></output></span><input type="range" id="mg-T" data-k="T" min="-20" max="35" step="0.5" value="10" data-d="1" data-u=" °C"></label>
+<label><span><i class="lt">Havadaki buhar e</i> <output data-o="e"></output></span><input type="range" id="mg-e" data-k="e" min="1" max="40" step="0.5" value="8" data-d="1" data-u=" hPa"></label>
+</div></div>
+</section>
+
+<section class="s" id="coriolis">
+<div class="tx">
+<h2>Coriolis kuvveti</h2>
+<p>Dönen bir tablanın merkezinden kenarına doğru yuvarlanan bir top, tablanın dışındaki bir gözlemciye göre doğrusal bir yol izler. Tabla üzerindeki bir gözlemci ise topun sağa saptığını görür, çünkü top hareket ederken tabla dönmüştür.</p>
+<p>Dünyanın dönüşü atmosferde aynı etkiyi oluşturur. Dönen koordinat sisteminde hareket eden hava hareket yönüne dik bir sanal kuvvetin etkisinde kalır ve kuzey yarımkürede sağa sapar. Bu kuvvet Coriolis kuvveti olarak adlandırılır ve büyüklüğü Coriolis parametresiyle belirlenir.</p>
+<div class="f" data-tex="\htmlClass{tm-f}{f}=2\,\Omega\,\sin\htmlClass{tm-phi}{\varphi}"></div>
+<ul class="chips"><li data-t="f" tabindex="0" class="tm-f"><b>f</b>Coriolis parametresi, s⁻¹</li><li tabindex="0"><b>Ω</b>dünyanın açısal hızı, 7,292·10⁻⁵ rad/s</li><li data-t="phi" tabindex="0" class="tm-phi"><b>φ</b>enlem</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Coriolis parametresi dünyanın açısal hızının iki katı ile enlemin sinüsünün çarpımıdır. Ekvatorda sıfır, kutuplarda en büyüktür. 40,7° enlemindeki Bolu için yaklaşık 9,5·10⁻⁵ s⁻¹ bulunur.</p>
+</div>
+<div class="fig"><canvas data-a="corio" role="img" aria-label="Dönen tabla üzerinde yuvarlanan topun izi ve enleme göre Coriolis parametresi gösteren küre"></canvas>
+<div class="ctl">
+<div class="seg"><button data-mode="in" class="on">Dışarıdan bak</button><button data-mode="rot">Tablanın üstünden bak</button></div>
+<label><span><i class="lt">Enlem φ</i> <output data-o="phi"></output></span><input type="range" id="co-phi" data-k="phi" min="0" max="90" step="0.1" value="40.7" data-d="1" data-u="°"></label>
+</div></div>
+</section>
+
+<section class="s" id="jeostrofik">
+<div class="tx">
+<h2>Jeostrofik rüzgâr ve sürtünmenin etkisi</h2>
+<p>Basınç gradyan kuvveti havayı yüksek basınçtan alçak basınca doğru harekete geçirir. Hareket başladığında Coriolis kuvveti havayı sağa saptırır ve sapma iki kuvvet dengelenene kadar sürer. Sürtünmenin bulunmadığı serbest atmosferde bu dengeden izobarlara paralel esen jeostrofik rüzgâr oluşur.</p>
+<div class="f" data-tex="u_g=-\frac{1}{\rho \htmlClass{tm-f}{f}}\htmlClass{tm-pg}{\frac{\partial p}{\partial y}},\qquad v_g=\frac{1}{\rho \htmlClass{tm-f}{f}}\htmlClass{tm-pg}{\frac{\partial p}{\partial x}}"></div>
+<ul class="chips"><li data-t="pg" tabindex="0" class="tm-pg"><b>∂p/∂y</b>basınç gradyanı</li><li data-t="f" tabindex="0" class="tm-f"><b>f</b>Coriolis parametresi</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Jeostrofik rüzgârın hızı basınç gradyanıyla doğru, yoğunluk ve Coriolis parametresiyle ters orantılıdır. İzobarların sıklaştığı bölgelerde rüzgâr hızı artar.</p>
+<p>Sınır tabakada yüzey sürtünmesi rüzgârı yavaşlatır, Coriolis kuvveti zayıflar ve rüzgâr alçak basınca doğru saparak izobarları keser. Yükseklik arttıkça rüzgâr yönünün sağa dönmesi ve hızının artması Ekman spirali olarak bilinir.</p>
+</div>
+<div class="fig"><canvas data-a="geo" role="img" aria-label="İzobarlar arasında durgun başlayan bir parselin basınç ve Coriolis kuvvetleriyle sapıp izobarlara paralel hâle geldiği yol"></canvas>
+<div class="ctl"><label><span><i class="lt">Yer sürtünmesi</i> <output data-o="r"></output></span><input type="range" id="ge-r" data-k="r" min="0" max="1" step="0.05" value="0" data-d="2"></label></div></div>
+</section>
+
+<section class="s" id="yerel">
+<div class="tx">
+<h2>Yerel rüzgâr sistemleri</h2>
+<p>Karmaşık arazide büyük ölçekli rüzgârın zayıf olduğu koşullarda yerel termal rüzgârlar baskın hâle gelir. Gündüz güneşle ısınan yamaçlarda hava yukarı doğru hareket eder ve anabatik rüzgâr oluşur. Gece soğuyan yamaçlarda yoğun hava aşağı doğru akar ve katabatik rüzgâr oluşur.</p>
+<p>Bu rüzgârlar kirliliğin günlük döngüsünü belirler. Gece katabatik akış yamaçlardaki yerleşimlerin dumanını ova tabanına taşıyarak soğuk hava havuzunda biriktirir. Sabah anabatik akışın başlamasıyla kirliliğin bir bölümü yamaç boyunca inversiyonun üzerine taşınabilir.</p>
+<p class="note">Modeldeki arazi gerçek arazinin hücre ortalamasıdır. 12 km çözünürlükte Bolu Ovası birkaç hücreden oluşmakta ve çevresindeki dağlar yumuşatılmış tepeler biçiminde temsil edilmektedir. Bolu istasyonu 743 m yükseklikte iken 4 km'lik model hücresinin yüksekliği 771 m'dir ve bu 28 m'lik fark sıcaklıkta yaklaşık 0,2 °C'lik bir farka yol açabilmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="valwind" role="img" aria-label="Vadi kesitinde gündüz yamaçtan yukarı, gece aşağı esen rüzgâr ve gece ovada biriken soğuk hava ile duman"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="gunduz" class="on">Gündüz</button><button data-mode="gece">Gece</button></div></div></div>
+</section>
+
+<section class="s" id="isinim">
+<div class="tx">
+<h2>Yüzey ışınım dengesi</h2>
+<p>Atmosferin enerji kaynağı 0,2 ile 4 µm arasındaki kısa dalga güneş ışınımıdır. Bu ışınımın bir bölümü yüzey ve bulutlar tarafından yansıtılır, bir bölümü soğurulur. Yüzey ve atmosfer de sıcaklıklarına bağlı olarak 4 ile 100 µm arasındaki uzun dalga boylarında ışıma yapar. Yüzeyin net ışınımı bu bileşenlerin toplamıdır.</p>
+<div class="f" data-tex="R_n=(1-\htmlClass{tm-a}{\alpha})\,\htmlClass{tm-S}{S_\downarrow}+\htmlClass{tm-L}{L_\downarrow}-\htmlClass{tm-E}{\varepsilon\sigma T_s^4}"></div>
+<ul class="chips"><li data-t="a" tabindex="0" class="tm-a"><b>α</b>yüzey albedosu</li><li data-t="S" tabindex="0" class="tm-S"><b>S↓</b>gelen kısa dalga ışınım</li><li data-t="L" tabindex="0" class="tm-L"><b>L↓</b>atmosferden gelen uzun dalga ışınım</li><li data-t="E" tabindex="0" class="tm-E"><b>εσT<sub>s</sub>⁴</b>yüzeyin uzun dalga ışıması</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Net ışınım, yüzeyin soğurduğu güneş ışınımı ile atmosferden gelen uzun dalga ışınımın toplamından yüzeyin kendi ışımasının çıkarılmasıyla elde edilir. Gündüz pozitif olan net ışınım sınır tabakayı büyütür, gece negatif olan net ışınım yüzeyi soğutarak inversiyon oluşturur.</p>
+<p>Kışın güneş yüksekliğinin azalması, gün uzunluğunun kısalması ve karın albedoyu artırması gündüz ısınmasını zayıflatır ve gece soğumasını uzatır. Bulutlu gecelerde atmosferden gelen uzun dalga ışınım arttığından soğuma zayıflar. Canlandırmadaki değerler temsilîdir.</p>
+</div>
+<div class="fig"><canvas data-a="rad" role="img" aria-label="Yüzeye gelen ve giden ışınım oklarının büyüklükleri ve net ışınım değeri"></canvas>
+<div class="ctl">
+<div class="seg"><button data-g="mode" data-mode="gun" class="on">Gündüz</button><button data-g="mode" data-mode="gece">Gece</button></div>
+<div class="seg"><button data-g="yz" data-mode="cayir" class="on">Çayır</button><button data-g="yz" data-mode="kar">Karlı zemin</button></div>
+<div class="seg"><button data-g="bl" data-mode="acik" class="on">Açık gök</button><button data-g="bl" data-mode="bulut">Bulutlu</button></div>
+</div></div>
+</section>
+
+<section class="s" id="ozet">
+<div class="tx" style="grid-column:1/-1;max-width:1240px;margin-inline:auto;width:100%">
+<h2>Kış gecelerindeki kirlilik birikiminin nedensel zinciri</h2>
+<p>Birinci bölümdeki kutu modeli ile ikinci bölümdeki atmosfer fiziği bu zincirde birleşmektedir. Her halka bir öncekinin sonucudur ve zincir derişim artışıyla sonuçlanır.</p>
+<div class="chain">
+<div><b>Uzun ve açık gece</b><span class="f in" data-tex="R_n<0"></span><br>yüzey ışımayla soğur · <a href="#isinim">ışınım dengesi</a></div>
+<div><b>Soğuk hava birikimi</b>katabatik akış ova tabanında soğuk hava havuzu oluşturur · <a href="#yerel">yerel rüzgârlar</a></div>
+<div><b>İnversiyon</b><span class="f in" data-tex="\partial\theta/\partial z>0"></span><br>sıcaklık yükseklikle artar · <a href="#inversiyon">inversiyon türleri</a></div>
+<div><b>Karışımın bastırılması</b><span class="f in" data-tex="N^2\gg 0"></span><br>yerinden oynatılan hava eski konumuna döner · <a href="#kararlilik">kararlılık</a></div>
+<div><b>Sınır tabakanın incelmesi</b>karışım yüksekliği birkaç on metreye iner · <a href="#bolu">Bolu kutu modeli</a></div>
+<div><b>Derişim artışı</b><span class="f in" data-tex="\Delta C=\frac{E\,t}{A\,H}"></span><br>aynı kütle daha küçük hacimde birikir · <a href="#kutle">kütle dengesi</a></div>
+</div>
+<p class="rd" style="margin-top:18px">Sonraki bölümde sınır tabaka ve türbülans ayrıntılı olarak ele alınmakta ve sınır tabaka yüksekliğinin modelde nasıl hesaplandığı açıklanmaktadır.</p>
+</div>
+</section>
+
+<!-- ============ BÖLÜM 3 ============ -->
+<section class="s cover" id="sinirtabaka">
+<div class="tx">
+<p class="ch">Bölüm 3 · Atmosferik sınır tabaka ve türbülans</p>
+<h1>Atmosferik sınır tabaka ve türbülans</h1>
+<p class="lead">Atmosferik sınır tabaka, troposferin yer yüzeyinden doğrudan etkilenen ve bu etkiye bir saatten kısa sürede tepki veren alt kesimidir. Emisyonların neredeyse tamamı bu tabakaya salınmakta ve insanlar bu tabakanın içinde soluk almaktadır.</p>
+<p>Yer seviyesindeki derişim en kaba yaklaşımla emisyonun sınır tabaka hacmine oranıdır. Sınır tabaka kalınlığını iki kat hatalı hesaplayan bir model, emisyonlar doğru olsa bile derişimi iki kat hatalı verir. Bolu, Ankara, Iğdır ve Erzurum gibi kış kirliliğiyle öne çıkan kentlerin ortak özelliği kış aylarında sınır tabakanın çok ince kalmasıdır.</p>
+<p class="rd">Canlandırmadaki sınır tabaka yüksekliği WRF 4 km çözünürlüklü koşusunun Bolu istasyon hücresi için 13 ile 16 Aralık 2021 arasındaki saatlik çıktısıdır. Göreli derişim, aynı kütlenin 1300 m kalınlığındaki bir tabakaya göre kaç kat yoğunlaştığını göstermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="pblcover" role="img" aria-label="Bolu istasyon hücresinde WRF ile hesaplanan saatlik sınır tabaka yüksekliğine göre yükselip alçalan karışım kutusu ve zaman serisi"></canvas></div>
+</section>
+
+<section class="s" id="gunluk">
+<div class="tx">
+<h2>Sınır tabakanın günlük döngüsü</h2>
+<p>Açık havalarda sınır tabaka belirgin bir günlük döngü izler. Gün doğumundan sonra ısınan yüzeyden yükselen termikler karışım tabakasını oluşturur ve tabaka öğleden sonra en büyük kalınlığına ulaşır. Bu kalınlık yazın 1,5 ile 3 km, kışın birkaç yüz metre ile 1 km arasındadır ve tabaka içinde potansiyel sıcaklık ile derişimler düşeyde yaklaşık sabittir.</p>
+<p>Karışım tabakasının tepesindeki giriş bölgesinde termikler kararlı serbest atmosfere çarpar ve üstteki temiz hava aşağı çekilerek tabakaya katılır. Gün batımında konveksiyon durur ve gündüz karışan hava türbülansın sönmesiyle kalıntı tabaka olarak kalır. Yere yakın kesimde ise ışınımsal soğumayla birkaç on metre ile 300 m arasında kalınlığa sahip kararlı gece sınır tabakası gelişir.</p>
+<p>Bu döngü kentsel istasyonlarda sık görülen iki tepeli günlük derişim eğrisini açıklar. Sabah emisyonları henüz ince olan tabakaya salınarak ilk tepeyi oluşturur. Öğle saatlerinde tabaka kalınlaştığı için derişim düşer. Akşam emisyonlar artarken tabakanın çökmesiyle gece boyunca süren ve çoğunlukla daha yüksek olan ikinci tepe oluşur.</p>
+<p class="rd">Canlandırmadaki emisyon zaman profili ve tabaka yükseklikleri şematiktir. Sağ üstteki eğri yere yakın seviyedeki parçacık sayısından canlı olarak hesaplanmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="diurnal" role="img" aria-label="Bir gün boyunca karışım tabakasının büyüyüp çöktüğü, kalıntı tabaka ve gece kararlı tabakasının oluştuğu ve yere yakın derişimin çizildiği canlandırma"></canvas></div>
+</section>
+
+<section class="s" id="bolupbl">
+<div class="tx">
+<h2>Bolu'da kış sınır tabakasının değişkenliği</h2>
+<p>WRF koşusunda Bolu istasyon hücresi için hesaplanan sınır tabaka yüksekliği 13 Aralık 2021 öğleden sonra 1302 m'ye ulaşmakta, geceleri ise 30 ile 60 m'ye inmektedir. 14 ile 16 Aralık arasında hava soğudukça gündüz karışım tabakası bile 200 ile 500 m'yi aşamamaktadır.</p>
+<p>Bu ikinci tür günler kirlilik epizotlarının yaşandığı günlerdir. Gündüz de yeterli seyrelme gerçekleşmediğinden kirletici birkaç gün boyunca birikir. Sıcaklık eğrisi sınır tabaka yüksekliğiyle birlikte değişmekte ve gündüz ısınmasının zayıfladığı günlerde karışım tabakası sığ kalmaktadır.</p>
+<p class="rd">Grafikteki bütün değerler WRF 4 km çözünürlüklü koşusunun Bolu istasyon hücresindeki saatlik çıktısıdır. Zaman ekseni yerel saattir.</p>
+</div>
+<div class="fig"><canvas data-a="bolupbl" role="img" aria-label="Bolu istasyon hücresinde 13 ile 16 Aralık 2021 arasında WRF ile hesaplanan sınır tabaka yüksekliği ve 2 m sıcaklığı zaman serisi"></canvas></div>
+</section>
+
+<section class="s" id="reynolds">
+<div class="tx">
+<h2>Türbülans ve Reynolds ayrıştırması</h2>
+<p>Sınır tabakadaki hava hareketleri düzensizdir. Bir noktada rüzgâr hızı yüksek frekansta ölçüldüğünde hızın sürekli dalgalandığı görülür. Bu dalgalanmalar boyutları milimetreden yüzlerce metreye uzanan girdapların sonucudur ve kirleticinin düşey taşınımını sağlar.</p>
+<p>Türbülansın matematiksel incelemesinde her değişken bir ortalama ile bu ortalamadan sapmanın toplamı olarak yazılır.</p>
+<div class="f" data-tex="\htmlClass{tm-u}{u}=\htmlClass{tm-ub}{\overline{u}}+\htmlClass{tm-up}{u'},\qquad w=\overline{w}+w',\qquad c=\overline{c}+c'"></div><ul class="chips"><li data-t="u" tabindex="0" class="tm-u"><b>u</b>anlık değer</li><li data-t="ub" tabindex="0" class="tm-ub"><b>ū</b>zaman ortalaması</li><li data-t="up" tabindex="0" class="tm-up"><b>u′</b>ortalamadan sapma</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Anlık değer, tipik olarak 30 ile 60 dakikalık zaman ortalaması ile bu ortalamadan sapmanın toplamıdır. Dalgalanmaların ortalaması tanım gereği sıfırdır, ancak iki dalgalanmanın çarpımının ortalaması sıfırdan farklı olabilir.</p>
+</div>
+<div class="fig"><canvas data-a="reynolds" role="img" aria-label="Dalgalanan rüzgâr hızı zaman serisi, hareketli ortalaması ve ortalamadan sapmalar"></canvas>
+<div class="ctl"><label><span><i class="lt">Ortalama penceresi</i> <output data-o="w"></output></span><input type="range" id="re-w" data-k="w" min="1" max="10" step="0.5" value="4" data-d="1" data-u=" s"></label></div></div>
+</section>
+
+<section class="s" id="aki">
+<div class="tx">
+<h2>Türbülans akısı</h2>
+<p>Yukarı doğru hareket eden hava kirli, aşağı inen hava temiz olduğunda düşey hız dalgalanması ile derişim dalgalanması birlikte değişir. Bu durumda ortalama düşey hız sıfıra yakın olsa bile kirleticinin net bir yukarı taşınımı gerçekleşir.</p>
+<div class="f" data-tex="\htmlClass{tm-F}{F_c}=\overline{w'c'}"></div><ul class="chips"><li data-t="F" tabindex="0" class="tm-F"><b>F<sub>c</sub></b>türbülans akısı, µg m⁻² s⁻¹</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Türbülans akısı düşey hız dalgalanması ile derişim dalgalanmasının çarpımının zaman ortalamasıdır. İki dalgalanma aynı işaretli olduğunda akı yukarı, zıt işaretli olduğunda aşağı yönlüdür.</p><p>Sonik anemometre ve hızlı tepkili gaz analizörüyle bu akı doğrudan ölçülebilmekte ve yöntem girdap kovaryansı olarak adlandırılmaktadır. Saçılım grafiğinde turuncu çeyrekler pozitif katkıyı göstermektedir. Düşey derişim gradyanı ortadan kalktığında akı da sıfıra iner.</p>
+</div>
+<div class="fig"><canvas data-a="flux" role="img" aria-label="Girdaplarda dönen kirli ve temiz parseller ile düşey hız ve derişim dalgalanmalarının saçılım grafiği"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="grad" class="on">Yerde kaynak</button><button data-mode="mix">Karışmış tabaka</button></div></div></div>
+</section>
+
+<section class="s" id="kteori">
+<div class="tx">
+<h2>Kapanış sorunu ve K-teorisi</h2>
+<p>Taşınım denklemlerinin ortalaması alındığında türbülans akıları yeni bilinmeyenler olarak ortaya çıkar. Bu bilinmeyenler için yazılan her denklem daha yüksek mertebeden yeni bilinmeyenler getirir ve bu sonsuz zincir kapanış sorunu olarak bilinir. Pratik çözüm akıyı ortalama değişkenlere bağlayan bir varsayımdır.</p>
+<p>En yaygın varsayım olan K-teorisinde türbülans akısı moleküler difüzyona benzetilerek ortalama derişim gradyanıyla orantılı ve gradyanın tersi yönünde kabul edilir.</p>
+<div class="f" data-tex="\htmlClass{tm-F}{\overline{w'c'}}=-\htmlClass{tm-K}{K_z}\,\frac{\partial\overline{c}}{\partial z}"></div><ul class="chips"><li data-t="K" tabindex="0" class="tm-K"><b>K<sub>z</sub></b>türbülans yayılma katsayısı, m²/s</li><li data-t="F" tabindex="0" class="tm-F"><b>w′c′</b>türbülans akısı</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Derişim yükseklikle azalıyorsa akı yukarı doğrudur ve büyüklüğü gradyanın dikliği ile K<sub>z</sub>'nin çarpımıdır. K<sub>z</sub> gündüz karışım tabakasında 10 ile 100 m²/s, gece kararlı tabakada 0,01 ile 1 m²/s arasındadır ve moleküler yayılmadan milyonlarca kat büyüktür.</p><p class="note">Konvektif tabakada büyük termikler kirleticiyi yerden doğrudan tabaka tepesine taşır ve bu taşınım yerel gradyana bağlı değildir. Güncel sınır tabaka şemaları bu nedenle K-teorisine yerel olmayan bir düzeltme terimi ekler.</p>
+</div>
+<div class="fig"><canvas data-a="kteori" role="img" aria-label="Yerden salınan kirleticinin düşey derişim profilinin seçilen yayılma katsayısına göre geliştiği sütun ve akı okları"></canvas>
+<div class="ctl"><label><span><i class="lt">Yayılma katsayısı K<sub>z</sub></i> <output data-o="K"></output></span><input type="range" id="kt-K" data-k="K" min="-2" max="2" step="0.05" value="1" data-d="0" data-u="" data-f="kF"></label></div></div>
+</section>
+
+<section class="s" id="tke">
+<div class="tx">
+<h2>Türbülans kinetik enerjisi</h2>
+<p>Türbülansın şiddeti birim kütle başına türbülans kinetik enerjisiyle ölçülür. Bu enerjinin zamanla değişimini tanımlayan denklem türbülansın kaynaklarını ve kayıplarını birlikte gösterir.</p>
+<div class="f" data-tex="\htmlClass{tm-e}{e}=\frac{1}{2}\left(\overline{u'^2}+\overline{v'^2}+\overline{w'^2}\right)"></div><div class="f" data-tex="\frac{\partial \htmlClass{tm-e}{e}}{\partial t}=\htmlClass{tm-Ps}{-\overline{u'w'}\,\frac{\partial\overline{u}}{\partial z}}+\htmlClass{tm-Pb}{\frac{g}{\overline{\theta_v}}\,\overline{w'\theta_v'}}-\frac{\partial}{\partial z}\left(\overline{w'e}+\frac{\overline{w'p'}}{\rho}\right)-\htmlClass{tm-eps}{\varepsilon}"></div><ul class="chips"><li data-t="e" tabindex="0" class="tm-e"><b>e</b>türbülans kinetik enerjisi</li><li data-t="Ps" tabindex="0" class="tm-Ps"><b></b>mekanik üretim</li><li data-t="Pb" tabindex="0" class="tm-Pb"><b></b>kaldırma terimi</li><li data-t="eps" tabindex="0" class="tm-eps"><b>ε</b>sönüm</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Rüzgâr hızının yükseklikle değişimi mekanik üretim yoluyla türbülans üretir. Pozitif ısı akısı kaldırma terimiyle türbülansı artırır, negatif ısı akısı türbülansı tüketir. Üçüncü terim düşey taşınımı, son terim küçük girdapların ısıya dönüşmesiyle kaybolan enerjiyi temsil eder.</p><p>Gece kararlı tabakada kaldırma terimi türbülansı bastırır. Rüzgârın da zayıf olduğu koşullarda mekanik üretim bu kaybı karşılayamaz ve türbülans neredeyse tamamen söner. Canlandırmada taşınım terimi ihmal edilmiştir.</p>
+</div>
+<div class="fig"><canvas data-a="tke" role="img" aria-label="Türbülans kinetik enerjisi deposu, mekanik ve kaldırma üretimi ile sönüm terimleri ve girdaplar"></canvas>
+<div class="ctl"><label><span><i class="lt">Rüzgâr kesmesi</i> <output data-o="sh"></output></span><input type="range" id="tk-sh" data-k="sh" min="0" max="1" step="0.05" value="0.5" data-d="2" data-u=""></label><label><span><i class="lt">Yüzey ısı akısı</i> <output data-o="hf"></output></span><input type="range" id="tk-hf" data-k="hf" min="-1" max="1" step="0.05" value="0.3" data-d="2" data-u=""></label></div></div>
+</section>
+
+<section class="s" id="logprofil">
+<div class="tx">
+<h2>Yüzey tabakası ve logaritmik rüzgâr profili</h2>
+<p>Sınır tabakanın en alttaki yaklaşık onda birlik kesimi yüzey tabakasıdır ve bu tabakada akılar yükseklikle hemen hemen sabittir. Türbülansın temel hız ölçeği, yüzeyin havaya uyguladığı sürtünme gerilmesinden türetilen sürtünme hızıdır ve tipik değerleri 0,1 ile 0,5 m/s arasındadır.</p>
+<div class="f" data-tex="\htmlClass{tm-us}{u_*}=\left(\overline{u'w'}^{\,2}+\overline{v'w'}^{\,2}\right)^{1/4}"></div><div class="f" data-tex="\overline{u}(z)=\frac{\htmlClass{tm-us}{u_*}}{\kappa}\,\ln\!\left(\frac{z}{\htmlClass{tm-z0}{z_0}}\right)"></div><ul class="chips"><li data-t="us" tabindex="0" class="tm-us"><b>u<sub>*</sub></b>sürtünme hızı</li><li tabindex="0"><b>κ</b>von Kármán sabiti, 0,40</li><li data-t="z0" tabindex="0" class="tm-z0"><b>z₀</b>pürüzlülük uzunluğu, m</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Nötr koşullarda rüzgâr hızı yükseklikle logaritmik olarak artar. Pürüzlülük uzunluğu yüzeyin rüzgârı ne ölçüde frenlediğini gösterir ve sakin suda 0,0002 m, kısa çayırda 0,01 ile 0,03 m, ormanda ve kentte 0,5 ile 2 m mertebesindedir.</p><p>Aynı sürtünme hızında pürüzlü kent yüzeyi rüzgârı yere yakın seviyelerde çok daha fazla yavaşlatmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="logwind" role="img" aria-label="Üç farklı yüzey için sürtünme hızına bağlı logaritmik rüzgâr profilleri"></canvas>
+<div class="ctl"><label><span><i class="lt">Sürtünme hızı u<sub>*</sub></i> <output data-o="us"></output></span><input type="range" id="lw-us" data-k="us" min="0.1" max="0.6" step="0.01" value="0.3" data-d="2" data-u=" m/s"></label></div></div>
+</section>
+
+<section class="s" id="obukhov">
+<div class="tx">
+<h2>Monin-Obukhov benzerlik teorisi</h2>
+<p>Logaritmik profil yalnızca nötr koşullarda geçerlidir. Kararlı ve kararsız koşullarda profil bükülür ve Monin ile Obukhov bu etkinin tek bir uzunluk ölçeğiyle ifade edilebileceğini göstermiştir. Obukhov uzunluğu mekanik türbülans üretiminin kaldırma üretimine eşit olduğu yüksekliği temsil eder.</p>
+<div class="f" data-tex="\htmlClass{tm-L}{L}=-\frac{u_*^3\,\overline{\theta_v}}{\kappa\,g\,\overline{w'\theta_v'}}"></div><div class="f" data-tex="\frac{\kappa z}{u_*}\,\frac{\partial\overline{u}}{\partial z}=\htmlClass{tm-phi}{\phi_m}\!\left(\frac{z}{L}\right)"></div><ul class="chips"><li data-t="L" tabindex="0" class="tm-L"><b>L</b>Obukhov uzunluğu, m</li><li data-t="phi" tabindex="0" class="tm-phi"><b>φ<sub>m</sub></b>boyutsuz düzeltme fonksiyonu</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Gündüz ısı yukarı aktığında akı pozitif ve L negatiftir, atmosfer kararsızdır. Gece akı negatif ve L pozitiftir, atmosfer kararlıdır. L'nin mutlak değeri küçüldükçe kararlılık ya da kararsızlık güçlenir. Businger-Dyer bağıntılarına göre kararlı koşullarda φ<sub>m</sub> = 1 + 5z/L, kararsız koşullarda φ<sub>m</sub> = (1 − 16z/L)<sup>−1/4</sup> alınır.</p><p class="note">Bolu'da bir kış gecesi u<sub>*</sub> = 0,08 m/s, yüzey ısı akısı −0,01 K m/s ve θ = 270 K alındığında Obukhov uzunluğu yaklaşık 3,5 m bulunur. 10 m yükseklikte z/L yaklaşık 2,9 ve φ<sub>m</sub> yaklaşık 15 olur, yani rüzgâr gradyanı nötr duruma göre 15 kat dikleşir.</p>
+</div>
+<div class="fig"><canvas data-a="obukhov" role="img" aria-label="Isı akısına göre bükülen rüzgâr profili, nötr profil ve Obukhov uzunluğu"></canvas>
+<div class="ctl"><label><span><i class="lt">Sürtünme hızı u<sub>*</sub></i> <output data-o="us"></output></span><input type="range" id="ob-us" data-k="us" min="0.05" max="0.6" step="0.01" value="0.3" data-d="2" data-u=" m/s"></label><label><span><i class="lt">Yüzey ısı akısı</i> <output data-o="hf"></output></span><input type="range" id="ob-hf" data-k="hf" min="-0.05" max="0.2" step="0.005" value="0.05" data-d="3" data-u=" K m/s"></label><div class="seg"><button class="btn" data-act="bolu">Bolu kış gecesi</button></div></div></div>
+</section>
+
+<section class="s" id="pasquill">
+<div class="tx">
+<h2>Pasquill-Gifford kararlılık sınıfları</h2>
+<p>Türbülans ölçümü bulunmadığında kararlılığın tahmini için Pasquill ve Gifford 1960'larda yüzey rüzgârına, güneş ışınımına ve gece bulutluluğuna dayanan bir sınıflandırma geliştirmiştir. Bu sınıflar Gauss modellerinde ve hızlı değerlendirmelerde hâlen kullanılmaktadır.</p>
+<p>A sınıfı en kararsız, F sınıfı en kararlı durumu, D sınıfı ise nötr koşulları temsil eder. Rüzgâr hızlandıkça mekanik türbülans ısıl etkileri bastırdığından bütün sınıflar D'ye yaklaşır. Rüzgârsız ve açık kış gecelerinde F sınıfı yaygındır.</p>
+<p class="rd">Tabloda seçilen rüzgâr hızı ve ışınım koşulu için sınıf vurgulanmakta, sağdaki şema sınıfa karşılık gelen duman açılımını göstermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="pasq" role="img" aria-label="Rüzgâr hızı ve ışınım koşuluna göre Pasquill-Gifford kararlılık sınıfı tablosu ve duman açılımı"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="ga" class="on">Açık gece</button><button data-mode="gb">Bulutlu gece</button><button data-mode="gz">Zayıf güneş</button><button data-mode="go">Orta güneş</button><button data-mode="gk">Kuvvetli güneş</button></div><label><span><i class="lt">Yüzey rüzgârı</i> <output data-o="u"></output></span><input type="range" id="pg-u" data-k="u" min="0.5" max="8" step="0.1" value="1.5" data-d="1" data-u=" m/s"></label></div></div>
+</section>
+
+<section class="s" id="pblh">
+<div class="tx">
+<h2>Sınır tabaka yüksekliğinin belirlenmesi</h2>
+<p>Sınır tabaka yüksekliği doğrudan ölçülen bir nicelik değildir ve farklı yöntemlerle tanımlanır. Radyosonde profillerinde potansiyel sıcaklığın keskin biçimde arttığı ya da nemin keskin biçimde azaldığı yükseklik, lidar ve tavan ölçer verisinde aerosol geri saçılmasının hızla düştüğü yükseklik kullanılır. Modellerde ise çoğunlukla toplu Richardson sayısı yöntemi uygulanır.</p>
+<div class="f" data-tex="Ri_b(z)=\frac{g\,z\,\left(\theta_v(z)-\theta_{v,s}\right)}{\theta_{v,s}\,\left(u(z)^2+v(z)^2\right)}"></div><ul class="chips"><li tabindex="0"><b>Ri<sub>b</sub></b>toplu Richardson sayısı</li><li tabindex="0"><b>θ<sub>v</sub></b>sanal potansiyel sıcaklık</li><li data-t="Rc" tabindex="0" class="tm-Rc"><b>Ri<sub>c</sub></b>kritik değer</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Toplu Richardson sayısı kaldırma etkisinin rüzgâr kesmesinin ürettiği türbülansa oranıdır. Yerden yukarı doğru hesaplanır ve kritik değeri aştığı ilk yükseklik sınır tabaka yüksekliği olarak kabul edilir. Kritik değer tipik olarak 0,25 ile 0,5 arasında seçilir ve YSU şemasında kararlı koşullar için 0,25'tir.</p><p class="note">Farklı yöntemlerin verdiği sınır tabaka yükseklikleri özellikle gece iki kat farklı olabilir. Iğdır testinde WRF ile ERA5 sınır tabaka yükseklikleri arasında 0,97 korelasyon bulunmuştur, ancak bu uyum iki modelin de Richardson tabanlı tanımlar kullanmasından da kaynaklanmaktadır. Bağımsız doğrulama için radyosonde ya da tavan ölçer verisi gerekmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="rib" role="img" aria-label="Yükseklikle hesaplanan toplu Richardson sayısı, kritik değer çizgisi ve bulunan sınır tabaka yüksekliği"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="gece" class="on">Gece profili</button><button data-mode="gunduz">Gündüz profili</button></div><label><span><i class="lt">Kritik değer Ri<sub>c</sub></i> <output data-o="rc"></output></span><input type="range" id="rb-rc" data-k="rc" min="0.1" max="1" step="0.05" value="0.25" data-d="2" data-u=""></label></div></div>
+</section>
+
+<section class="s" id="semalar">
+<div class="tx">
+<h2>Sınır tabaka şemaları, yerel ve yerel olmayan karışım</h2>
+<p>Türbülans girdapları model hücrelerinden çok küçük olduğundan meteoroloji modelleri türbülansın ortalama etkisini sınır tabaka parametrizasyonlarıyla hesaplar. Yerel şemalar bir seviyedeki akıyı yalnızca o seviyedeki gradyanlara bağlar, çoğunlukla TKE için ayrı bir denklem çözer ve yayılma katsayısını TKE'den türetir. WRF'deki MYJ ve MYNN şemaları bu gruptadır, kararlı gecelerde görece iyi sonuç verir, ancak gündüz büyük termiklerin taşınımını eksik hesaplayabilir.</p>
+<p>Yerel olmayan şemalar büyük girdapların etkisini açıkça temsil eder. Bolu uygulamasında kullanılan YSU şemasında ısı akısı K-teorisine bir karşı gradyan terimi ve tabaka tepesindeki giriş akısı eklenerek yazılır.</p>
+<div class="f" data-tex="\overline{w'\theta'}=-K_h\left(\frac{\partial\theta}{\partial z}-\gamma_h\right)-\overline{(w'\theta')}_h\left(\frac{z}{h}\right)^3"></div><div class="f" data-tex="\htmlClass{tm-K}{K_m}=\kappa\,w_s\,z\left(1-\frac{z}{h}\right)^2"></div><ul class="chips"><li tabindex="0"><b>γ<sub>h</sub></b>karşı gradyan terimi</li><li tabindex="0"><b>h</b>sınır tabaka yüksekliği</li><li data-t="K" tabindex="0" class="tm-K"><b>K<sub>m</sub></b>yayılma katsayısı profili</li><li tabindex="0"><b>w<sub>s</sub></b>karışım hız ölçeği</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Yayılma katsayısı yerde sıfırdan başlar, tabakanın yaklaşık üçte biri yüksekliğinde en büyük değerine ulaşır ve tepede yeniden sıfıra iner. ACM2 şeması da yerel olmayan bir şemadır ve CMAQ içinde aynı mantıkla kullanıldığından WRF ile CMAQ arasında düşey karışım tutarlılığı sağlar.</p><p class="note">Bolu uygulamasında YSU seçilmiştir, çünkü Iğdır testinde gece sınır tabakasını 10 ile 50 m gibi gerçekçi değerlere indirebilmiş ve ERA5 ile uyumlu sonuç vermiştir. Iğdır testinde Aralık ilçesi istasyonunda gece sınır tabaka yüksekliği ERA5'ten yüksek çıkmıştır ve Bolu sonuçlarında aynı eğilim görülürse MYNN ile bir duyarlılık koşusu yapılması uygun olacaktır.</p>
+</div>
+<div class="fig"><canvas data-a="schemes" role="img" aria-label="Yerel ve yerel olmayan karışımda parçacıkların yükselişi ve yayılma katsayısı profili"></canvas></div>
+</section>
+
+<section class="s" id="havalandirma">
+<div class="tx">
+<h2>Havalandırma katsayısı</h2>
+<p>Bir bölgenin kirliliği seyreltme kapasitesi havalandırma katsayısıyla özetlenir. Katsayı karışım tabakası içindeki ortalama rüzgâr hızı ile karışım yüksekliğinin çarpımıdır. 6000 m²/s'nin üzerindeki değerler iyi, 2000 m²/s'nin altındaki değerler kötü havalandırma olarak yorumlanır.</p>
+<div class="f" data-tex="VC=\htmlClass{tm-ub}{\overline{u}}\,\htmlClass{tm-H}{h}"></div><ul class="chips"><li data-t="ub" tabindex="0" class="tm-ub"><b>ū</b>karışım tabakasında ortalama rüzgâr, m/s</li><li data-t="H" tabindex="0" class="tm-H"><b>h</b>karışım yüksekliği, m</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Havalandırma katsayısı birim genişlikteki bir kesitten birim zamanda geçen hava hacmidir. Kutu modelinde kararlı durum derişimi bu katsayıyla ters orantılıdır.</p><p>Bolu hücresinde 15 Aralık 2021 yerel saat 03'te sınır tabaka 164 m, 10 m rüzgârı 1,7 m/s olduğundan katsayı yaklaşık 280 m²/s bulunmaktadır. 13 Aralık yerel saat 13'te sınır tabaka 1302 m ve rüzgâr 4,5 m/s ile katsayı yaklaşık 5900 m²/s'ye ulaşmaktadır. Karışım tabakası içindeki rüzgâr 10 m rüzgârından hızlı olduğundan bu hesap katsayıyı düşük tahmin etmekte, ancak dönemler arasındaki oranları doğru göstermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="vc" role="img" aria-label="Bolu istasyon hücresinde WRF çıktısından hesaplanan saatlik havalandırma katsayısı çubukları ve eşik değerleri"></canvas></div>
+</section>
+
+<section class="s" id="kentsel">
+<div class="tx">
+<h2>Kentsel ısı adası ve kentsel sınır tabaka</h2>
+<p>Kentler çevrelerindeki kırsal alanlardan farklı bir sınır tabakaya sahiptir. Bina, asfalt ve beton yüzeyler gündüz ısı depolayıp gece yavaşça verir, ısınma ve trafik de ek ısı üretir. Bu nedenle kent merkezleri özellikle geceleri kırsaldan birkaç derece sıcak kalır.</p>
+<p>Kentsel ısı adası gece kentsel sınır tabakayı kalınlaştırır ve kararlılığı zayıflatır, binaların pürüzlülüğü de mekanik türbülansı artırır. WRF bu etkileri tek katmanlı ve çok katmanlı kentsel kanopi modelleriyle temsil edebilmektedir.</p>
+<p class="note">Bolu koşusunda kentsel kanopi modeli kullanılmamış, kent yalnızca yüksek pürüzlülük, düşük nem ve farklı albedo özellikleriyle bir arazi sınıfı olarak temsil edilmiştir. Bu yaklaşım orta ölçekli bir kent için kabul edilebilir düzeydedir, ancak İstanbul ve Ankara gibi büyük kentlerde kentsel model kullanımı gece sınır tabakasını ve derişimleri belirgin biçimde değiştirebilir.</p>
+</div>
+<div class="fig"><canvas data-a="uhi" role="img" aria-label="Kent ve kırsal üzerinde gece ve gündüz sınır tabaka kalınlığını karşılaştıran şematik kesit"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="gece" class="on">Gece</button><button data-mode="gunduz">Gündüz</button></div></div></div>
+</section>
+
+<!-- ============ BÖLÜM 4 ============ -->
+<section class="s cover" id="tasinim">
+<div class="tx">
+<p class="ch">Bölüm 4 · Taşınım denklemi ve sayısal çözüm</p>
+<h1>Taşınım denklemi ve sayısal çözüm</h1>
+<p>Birinci bölümdeki kutu için yazılan kütle dengesi, kenar uzunlukları sonsuz küçültülen bir küpe uygulandığında bütün Euler modellerinin temel denklemi elde edilir.</p>
+<p>Kenar uzunlukları Δx, Δy ve Δz olan bir küpte x yönündeki rüzgâr bileşeni u ise batı yüzünden birim zamanda giren kütle u·c·Δy·Δz, doğu yüzünden çıkan kütle aynı ifadenin x + Δx noktasındaki değeridir. Aynı hesap y ve z yönleri için yapılıp kaynak ve yutak terimleri eklendikten sonra hacme bölünür ve küp sonsuz küçültülür.</p>
+<div class="f" data-tex="\frac{\partial c}{\partial t}+\htmlClass{tm-x}{\frac{\partial(uc)}{\partial x}}+\htmlClass{tm-y}{\frac{\partial(vc)}{\partial y}}+\htmlClass{tm-z}{\frac{\partial(wc)}{\partial z}}=R+\htmlClass{tm-E}{E}-S"></div><ul class="chips"><li data-t="x" tabindex="0" class="tm-x"><b></b>x yönünde adveksiyon</li><li data-t="y" tabindex="0" class="tm-y"><b></b>y yönünde adveksiyon</li><li data-t="z" tabindex="0" class="tm-z"><b></b>z yönünde adveksiyon</li><li data-t="E" tabindex="0" class="tm-E"><b>E</b>emisyon</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Derişimin zamanla değişimi ile üç yöndeki adveksiyon akılarının diverjansının toplamı kimyasal dönüşüm, emisyon ve birikimin toplamına eşittir.</p>
+</div>
+<div class="fig"><canvas data-a="cube" role="img" aria-label="Yüzeylerinden akı giren ve çıkan küçük bir küpün sonsuz küçültülmesi"></canvas></div>
+</section>
+
+<section class="s" id="ortalama">
+<div class="tx">
+<h2>Atmosferik taşınım, yayılma ve tepkime denklemi</h2>
+<p>Model hücreleri metreler ile kilometreler arasındaki ölçeklerdedir ve türbülans girdaplarını çözemez. Reynolds ayrıştırması uygulanıp denklemin ortalaması alındığında türbülans akısının diverjansı yeni bir terim olarak ortaya çıkar.</p>
+<div class="f" data-tex="\frac{\partial\overline{c}}{\partial t}+\nabla\cdot(\overline{\mathbf{u}}\,\overline{c})=-\nabla\cdot\overline{\mathbf{u}'c'}+\overline{R}+E-S"></div><p>Bu terim K-teorisiyle ortalama gradyanlara bağlandığında CMAQ dahil bütün Euler hava kalitesi modellerinin çözdüğü denklem elde edilir.</p><div class="f" data-tex="\frac{\partial\overline{c}}{\partial t}+\nabla\cdot(\overline{\mathbf{u}}\,\overline{c})=\nabla\cdot(\mathbf{K}\,\nabla\overline{c})+R(\overline{c}_1,\dots,\overline{c}_n)+E-S"></div><p class="rd"><strong>Denklemin anlamı.</strong> Ortalama derişimin değişimi rüzgârla taşınım, türbülanslı yayılma, kimyasal dönüşüm, emisyon ve birikimin toplamıdır. Kimyasal terimin bütün türlerin derişimine bağlı yazılması önemlidir. Ozon NO₂'ye, nitrat amonyağa, sülfat SO₂'ye ve oksidanlara bağlı olduğundan kimya modeli her tür için bir denklem olmak üzere yüzlerce eşleşik denklem çözer.</p><p>CMAQ'ın CB6r5 mekanizması yaklaşık yüz gaz türü içermekte, aerosol türleriyle birlikte her hücrede yüzlerce değişken izlenmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="adr" role="img" aria-label="Bir boyutlu alanda adveksiyon, yayılma, tepkime ve emisyon terimleri açılıp kapatılabilen derişim profili"></canvas>
+<div class="ctl"><div class="seg"><button data-tog="adv" class="on">Adveksiyon</button><button data-tog="dif" class="on">Yayılma</button><button data-tog="rea">Tepkime</button><button data-tog="emi">Emisyon</button><button class="btn" data-act="reset">Başlangıca dön</button></div></div></div>
+</section>
+
+<section class="s" id="altizgara">
+<div class="tx">
+<h2>Alt ızgara ölçekli homojenlik hatası</h2>
+<p>Kimyasal terimin ortalaması ortalama derişimlerle hesaplanan kimyasal terime eşit değildir. NO ile O₃ arasındaki tepkimenin hızı iki türün derişimlerinin çarpımıyla orantılıdır. Bir hücrenin yarısı taze bir NO bulutuyla, diğer yarısı ozonlu temiz havayla doluysa tepkime gerçekte yalnızca iki hava kütlesinin temas ettiği sınırda gerçekleşir.</p>
+<p>Model ise iki türü hücrenin tamamına yayılmış kabul eder ve tepkimeyi olduğundan fazla hesaplar. Bu sorun alt ızgara ölçekli homojenlik hatası olarak adlandırılır ve büyük nokta kaynaklarının dumanları için önem taşır. Bazı modellerde büyük bacaların dumanları bu nedenle ilk birkaç saat boyunca ayrı bir Lagrange alt modelinde izlenmektedir.</p>
+<p class="rd">Canlandırmadaki parçacık sayıları şematiktir ve iki durum arasındaki farkın yönünü göstermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="subgrid" role="img" aria-label="Yarısı NO yarısı ozon içeren bir hücrede gerçek ve modelin varsaydığı tepkime ürünü karşılaştırması"></canvas></div>
+</section>
+
+<section class="s" id="zamanolcek">
+<div class="tx">
+<h2>Zaman ölçekleri ve boyutsuz sayılar</h2>
+<p>Taşınım denklemindeki süreçlerin göreli önemi zaman ölçeklerinin karşılaştırılmasıyla belirlenir. Gündüz karışım tabakası 10 ile 20 dakikada homojenleşirken gece 100 m'lik bir tabakanın karışması bir günden uzun sürebilir ve gece yere yakın salınan emisyonlar bu nedenle yere yakın kalır. Kimyasal tepkimelerin zaman ölçekleri ise saniyelerden haftalara uzanır ve denklemlerin sayısal olarak sert olmasına yol açar.</p>
+<div class="f" data-tex="Da=\frac{L}{u}\,k,\qquad Pe=\frac{u\,L}{K}"></div><p class="rd"><strong>Denklemin anlamı.</strong> Damköhler sayısı taşınım süresinin kimyasal süreye oranıdır. Bu sayı çok büyük olduğunda tür taşınmadan tepkimeye girerek yerel dengeye ulaşır, çok küçük olduğunda taşınım boyunca kimyasal olarak hemen hemen değişmez. Peclet sayısı taşınımın yayılmaya oranını gösterir.</p><p class="rd">Grafikte yatay eksen logaritmiktir. Taşınım mesafesi ve rüzgâr hızı değiştirildiğinde yatay taşınım süresi ve iki tepkime için Damköhler sayısı yeniden hesaplanmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="tscale" role="img" aria-label="Atmosferik süreçlerin zaman ölçeklerini logaritmik eksende gösteren çubuklar ve Damköhler sayıları"></canvas>
+<div class="ctl"><label><span><i class="lt">Taşınım mesafesi L</i> <output data-o="L"></output></span><input type="range" id="ts-L" data-k="L" min="1" max="100" step="1" value="10" data-d="0" data-u=" km"></label><label><span><i class="lt">Rüzgâr hızı u</i> <output data-o="u"></output></span><input type="range" id="ts-u" data-k="u" min="0.5" max="10" step="0.5" value="2" data-d="1" data-u=" m/s"></label></div></div>
+</section>
+
+<section class="s" id="akisyukari">
+<div class="tx">
+<h2>Sonlu farklar ve akış yukarı şeması</h2>
+<p>Taşınım denkleminin analitik çözümü yalnızca çok basitleştirilmiş durumlarda bulunabildiğinden gerçek rüzgâr alanları, karmaşık arazi ve doğrusal olmayan kimya için denklem sayısal olarak çözülür. Uzay ızgaraya, zaman adımlara bölünür ve türevler komşu noktalardaki değerlerin farkıyla yaklaşık olarak hesaplanır.</p>
+<p>Tek boyutlu adveksiyon denklemi için en basit kararlı şemalardan biri akış yukarı şemasıdır. Rüzgâr pozitif yönde estiğinde türev rüzgârın geldiği taraftaki komşu hücreyle hesaplanır. Bir hücreye gelen madde rüzgârın estiği yönden geldiğinden bu seçim fiziksel olarak tutarlıdır.</p>
+<div class="f" data-tex="c_i^{\,n+1}=c_i^{\,n}-\frac{u\,\Delta t}{\Delta x}\htmlClass{tm-st}{\left(c_i^{\,n}-c_{i-1}^{\,n}\right)}"></div><ul class="chips"><li tabindex="0"><b>c<sub>i</sub><sup>n</sup></b>i. hücrede n. adımdaki derişim</li><li data-t="st" tabindex="0" class="tm-st"><b></b>rüzgârın geldiği komşuyla fark</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Bir sonraki adımdaki derişim, mevcut derişimden rüzgârın geldiği komşu hücreyle olan farkın Courant sayısı kadar bölümünün çıkarılmasıyla bulunur.</p><p>Canlandırmada kare bir derişim darbesi taşınmaktadır. Darbe ilerledikçe kenarlarının yumuşaması ve tepesinin düşmesi şemanın sayısal yayılmasından kaynaklanmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="upwind" role="img" aria-label="Hücre çubuklarıyla akış yukarı şemasının kare bir derişim darbesini taşıması ve tam çözüm"></canvas>
+<div class="ctl"><label><span><i class="lt">Courant sayısı C</i> <output data-o="C"></output></span><input type="range" id="up-C" data-k="C" min="0.1" max="1" step="0.05" value="0.5" data-d="2" data-u=""></label></div></div>
+</section>
+
+<section class="s" id="cfl">
+<div class="tx">
+<h2>Courant sayısı ve CFL koşulu</h2>
+<p>Akış yukarı şemasındaki boyutsuz oran Courant sayısıdır ve bir zaman adımında rüzgârın kaç hücre ilerlediğini gösterir. Courant, Friedrichs ve Lewy 1928'de açık şemaların ancak bu sayı belirli bir sınırın altında kaldığında kararlı olduğunu göstermiştir. Akış yukarı şeması için bu sınır 1'dir.</p>
+<div class="f" data-tex="\htmlClass{tm-C}{C}=\frac{u\,\Delta t}{\Delta x}"></div><ul class="chips"><li data-t="C" tabindex="0" class="tm-C"><b>C</b>Courant sayısı</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Madde bir zaman adımında bir hücreden fazla ilerlediğinde şema bu hareketi izleyemez ve çözüm kararsızlaşır. CFL koşulu zaman adımının ızgara aralığıyla orantılı olarak küçültülmesini gerektirir.</p><p class="note">WRF dış alanında 12 km ızgara aralığı ve 72 s zaman adımı kullanılmıştır. 50 m/s'lik bir jet akımı için Courant sayısı 0,3 bulunur. Üçüncü mertebe Runge-Kutta zaman şeması ile beşinci mertebe adveksiyon şemasının kararlılık sınırı yaklaşık 1,4 olduğundan güvenli bir pay kalmaktadır. İç alanda 4 km aralık ve 24 s adımla aynı oran korunmuştur. WRF kılavuzu zaman adımının saniye cinsinden ızgara aralığının kilometre cinsinden altı katı alınmasını önermektedir.</p>
+</div>
+<div class="fig"><canvas data-a="cfl" role="img" aria-label="Rüzgâr hızı, zaman adımı ve ızgara aralığından hesaplanan Courant sayısı ve sınır aşıldığında kararsızlaşan çözüm"></canvas>
+<div class="ctl"><label><span><i class="lt">Rüzgâr hızı u</i> <output data-o="u"></output></span><input type="range" id="cf-u" data-k="u" min="1" max="60" step="1" value="50" data-d="0" data-u=" m/s"></label><label><span><i class="lt">Zaman adımı Δt</i> <output data-o="dt"></output></span><input type="range" id="cf-dt" data-k="dt" min="10" max="400" step="2" value="72" data-d="0" data-u=" s"></label><label><span><i class="lt">Izgara aralığı Δx</i> <output data-o="dx"></output></span><input type="range" id="cf-dx" data-k="dx" min="1" max="20" step="1" value="12" data-d="0" data-u=" km"></label></div></div>
+</section>
+
+<section class="s" id="maliyet">
+<div class="tx">
+<h2>Hesap maliyetinin çözünürlükle artışı</h2>
+<p>CFL koşulunun önemli bir sonucu vardır. Izgara aralığı yarıya indirildiğinde x ve y yönlerinde hücre sayısı ikişer kat, toplam yatay hücre sayısı dört kat artar. Zaman adımı da yarıya inmek zorunda olduğundan aynı sürenin hesabı iki kat fazla adım gerektirir ve toplam maliyet sekiz kat büyür.</p>
+<div class="f" data-tex="\text{maliyet}\;\propto\;\Delta x^{-3}"></div><p class="rd"><strong>Denklemin anlamı.</strong> Hesap maliyeti ızgara aralığının üçüncü kuvvetiyle ters orantılıdır. 12 km'den 4 km'ye geçiş maliyeti 27 kat, 4 km'den 1,33 km'ye geçiş yeniden 27 kat artırır ve düşey katman sayısının artırılması bu çarpanı büyütür.</p><p>İnce çözünürlüğün yalnızca ilgilenilen bölgede uygulandığı iç içe alanlar bu nedenle kullanılmaktadır. Bolu uygulamasında 12 km çözünürlüklü dış alan bölgesel taşınımı, 4 km çözünürlüklü iç alan ovanın yapısını çözmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="cost" role="img" aria-label="Izgara inceltildikçe artan hücre ve zaman adımı sayısı ile logaritmik maliyet çubukları"></canvas>
+<div class="ctl"><label><span><i class="lt">Izgara aralığı</i> <output data-o="r"></output></span><input type="range" id="ml-r" data-k="r" min="0" max="2" step="1" value="1" data-d="0" data-u="" data-f="resF"></label></div></div>
+</section>
+
+<section class="s" id="sayisalyayilma">
+<div class="tx">
+<h2>Sayısal yayılma ve monotonluk</h2>
+<p>Akış yukarı şeması kararlıdır, ancak Taylor açılımıyla incelendiğinde çözdüğü denklemin özgün adveksiyon denklemine yapay bir yayılma terimi eklenmiş biçimi olduğu görülür.</p>
+<div class="f" data-tex="\htmlClass{tm-Kn}{K_{num}}=\frac{u\,\Delta x}{2}\,(1-C)"></div><ul class="chips"><li data-t="Kn" tabindex="0" class="tm-Kn"><b>K<sub>num</sub></b>sayısal yayılma katsayısı</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Yapay yayılma katsayısı rüzgâr hızı ve ızgara aralığıyla artar, Courant sayısı 1'e yaklaştıkça azalır. 5 m/s rüzgâr ve 4 km ızgara aralığında yaklaşık 10⁴ m²/s mertebesinde olup gerçek yatay türbülans yayılmasından çok büyüktür.</p><p>Yüksek mertebeli şemalar sayısal yayılmayı azaltır. CMAQ'ta yatay adveksiyon için parçalı parabolik yöntem, WRF'de beşinci mertebe akış yukarı şeması kullanılmaktadır. Bu şemalar keskin gradyanların yakınında sahte salınımlar ve negatif derişimler üretebildiğinden pozitifliği koruyan ya da monoton sınırlayıcılarla birlikte kullanılır.</p><p class="note">CMAQ, WRF'nin rüzgâr ve yoğunluk alanlarını saatlik aralıklarla okuyup arada enterpolasyon yaptığından bu alanlar süreklilik denklemini tam olarak sağlamayabilir. CMAQ bu tutarsızlığı düşey hızı yatay akıların diverjansından yeniden hesaplayarak giderir ve kullandığı düşey hız bu nedenle WRF'nin düşey hızından bilinçli olarak farklıdır.</p>
+</div>
+<div class="fig"><canvas data-a="numdiff" role="img" aria-label="Birinci mertebe, sınırlayıcısız ikinci mertebe ve sınırlayıcılı şemalarla taşınan kare darbenin karşılaştırılması"></canvas></div>
+</section>
+
+<section class="s" id="operator">
+<div class="tx">
+<h2>Operatör bölme</h2>
+<p>Taşınım denklemindeki bütün süreçlerin aynı anda çözülmesi zor ve verimsizdir, çünkü süreçlerin zaman ölçekleri ve en uygun sayısal yöntemleri farklıdır. Operatör bölme yönteminde süreçler her zaman adımında sırayla ve her biri bir öncekinin sonucunu başlangıç alarak çözülür.</p>
+<div class="f" data-tex="c^{\,n+1}=L_{aero}\,L_{chem}\,L_{vdiff}\,L_{zadv}\,L_{hadv}\;c^{\,n}"></div><p class="rd"><strong>Denklemin anlamı.</strong> Her L işleci bir sürecin bir zaman adımı boyunca uygulanmasını temsil eder ve işleçler sağdan sola doğru uygulanır. Sırasal bölmenin hatası zaman adımıyla orantılıdır. Strang bölmesinde bir süreç yarım adım, diğeri tam adım ve ilki yeniden yarım adım çözülür ve hata zaman adımının karesiyle orantılı hâle gelir.</p><p>CMAQ ana zaman adımı tipik olarak 5 dakikadır ve CFL koşuluna göre otomatik olarak ayarlanır. Hangi modülün hangi süreci çözdüğünün bilinmesi, her sürecin bir hücredeki derişimi ne kadar değiştirdiğini gösteren süreç analizi çıktılarının yorumlanmasında yarar sağlar.</p>
+</div>
+<div class="fig"><canvas data-a="split" role="img" aria-label="Bir hücre sütununun yatay adveksiyon, düşey adveksiyon, düşey yayılma, kimya ve aerosol işleçlerinden sırayla geçmesi"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="seq" class="on">Sırasal bölme</button><button data-mode="strang">Strang bölmesi</button></div></div></div>
+</section>
+
+<section class="s" id="sertlik">
+<div class="tx">
+<h2>Kimyanın sayısal çözümü ve sertlik</h2>
+<p>Kimya modülü her hücrede bir adi diferansiyel denklem sistemi çözer. Türlerin yaşam süreleri çok farklıdır. OH radikalinin yaşam süresi bir saniyeden kısa, CO'nunki aylar mertebesindedir. En kısa ve en uzun zaman ölçekleri arasındaki oranın 10¹⁰'u aşabildiği bu tür sistemler sert sistemler olarak adlandırılır.</p>
+<div class="f" data-tex="\frac{dc_i}{dt}=P_i(\mathbf{c})-L_i(\mathbf{c})\,c_i"></div><p>Açık yöntemlerle sert bir sistemin çözümü zaman adımının en hızlı türün yaşam süresinden küçük olmasını gerektirir ve günlerce süren bir benzetim için uygulanabilir değildir. Kapalı yöntemlerin en basiti geriye doğru Euler yöntemidir.</p><div class="f" data-tex="c_i^{\,n+1}=\frac{c_i^{\,n}+P_i^{\,n+1}\,\Delta t}{1+L_i^{\,n+1}\,\Delta t}"></div><ul class="chips"><li data-t="ex" tabindex="0" class="tm-ex"><b></b>açık Euler</li><li data-t="im" tabindex="0" class="tm-im"><b></b>kapalı Euler</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Yeni derişim, eski derişim ile adım boyunca üretilen miktarın toplamının kayıpla ölçeklenmesiyle bulunur. Bu formül zaman adımı ne kadar büyük olursa olsun negatif derişim vermez ve kararlıdır. CMAQ'taki EBI çözücü bu yaklaşımı NO, NO₂ ve O₃ gibi hızlı bağlı tür gruplarını analitik çözen adımlarla birleştirmektedir.</p>
+</div>
+<div class="fig"><canvas data-a="stiff" role="img" aria-label="Hızlı bir türün açık ve kapalı Euler yöntemleriyle çözümünün tam çözümle karşılaştırılması"></canvas>
+<div class="ctl"><label><span><i class="lt">Kayıp sabiti ile zaman adımının çarpımı L·Δt</i> <output data-o="h"></output></span><input type="range" id="sr-h" data-k="h" min="-1" max="0.7" step="0.05" value="-0.3" data-d="0" data-u="" data-f="hF"></label></div></div>
+</section>
+
+<section class="s" id="sigma">
+<div class="tx">
+<h2>Araziyi izleyen düşey koordinatlar</h2>
+<p>Atmosfer modelleri düşeyde metre cinsinden yükseklik yerine araziyi izleyen koordinatlar kullanır. Sigma koordinatı yerde 1, model tepesinde 0 değerini alır ve alt sınır her yerde aynı koordinat yüzeyine karşılık gelir. Dik arazide yatay basınç gradyanı hesabında sayısal hatalar ürettiğinden WRF 4. sürümden itibaren yere yakın seviyelerde araziyi izleyen, yukarıda sabit basınç yüzeylerine dönüşen hibrit koordinatı varsayılan olarak kullanmaktadır.</p>
+<div class="f" data-tex="\sigma=\frac{p-p_{top}}{p_s-p_{top}}"></div><ul class="chips"><li tabindex="0"><b>p<sub>s</sub></b>yüzey basıncı</li><li tabindex="0"><b>p<sub>top</sub></b>model tepesindeki basınç</li><li data-t="n" tabindex="0" class="tm-n"><b></b>ilk 200 m içindeki katman sayısı</li></ul><p class="rd"><strong>Denklemin anlamı.</strong> Koordinat değeri bir seviyedeki basıncın yüzey ile model tepesi arasındaki konumunu gösterir. Dağların üzerinde de vadilerde de ilk model seviyesi yere paralel kalır.</p><p class="note">CMAQ, WRF'nin düşey koordinatını MCIP aracılığıyla devralır ve Bolu koşusunda WRF'nin 45 katmanının tamamı CMAQ'a aktarılmaktadır. namelist.input dosyasındaki dzbot = 20 ayarı en alt katmanın yaklaşık 20 m kalınlığında olmasını, dzstretch_s = 1,2 ayarı katmanların yukarı doğru her seferinde %20 kalınlaşmasını sağlar. Böylece ilk 200 m içinde altı ile yedi katman bulunmakta, varsayılan ayarlarla bu sayı üç ile dört arasında kalmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="sigma" role="img" aria-label="Arazi üzerinde sigma ve hibrit koordinat seviyeleri ile ilk 300 m içindeki model katmanları"></canvas>
+<div class="ctl"><div class="seg"><button data-mode="sigma" class="on">Sigma koordinatı</button><button data-mode="hybrid">Hibrit koordinat</button></div><label><span><i class="lt">En alt katman dzbot</i> <output data-o="dzb"></output></span><input type="range" id="sg-dzb" data-k="dzb" min="10" max="60" step="1" value="20" data-d="0" data-u=" m"></label><label><span><i class="lt">Kalınlaşma oranı</i> <output data-o="st"></output></span><input type="range" id="sg-st" data-k="st" min="1.05" max="1.4" step="0.01" value="1.2" data-d="2" data-u=""></label></div></div>
+</section>
+
+<section class="s" id="sinir">
+<div class="tx">
+<h2>Sınır ve başlangıç koşulları</h2>
+<p>Sınırlı bir alanda çalışan model, alan kenarlarından içeri giren havanın bileşimini bilmek zorundadır. Rüzgârın içeri estiği giriş sınırlarında derişim dışarıdan verilir, rüzgârın dışarı estiği çıkış sınırlarında ise derişimin sınır boyunca değişmediği varsayılır. Bu bilgi meteoroloji için ERA5 reanalizinden, kimya için CAMS EAC4 kimyasal reanalizinden alınmaktadır.</p>
+<p>Ozon ve ince parçacıklar gibi uzun ömürlü kirleticiler için küçük bir alandaki derişimin büyük bölümü sınırlardan gelebilir. Bu nedenle 4 km'lik iç alanın sınır koşulları küresel bir üründen değil, 12 km'lik dış alanın CMAQ çıktısından alınmakta ve dış alandaki kaynakların etkisi iç alana taşınmaktadır.</p>
+<p>Başlangıç koşulları her zaman eksik olduğundan model birkaç gün önceden başlatılır ve bu ilk günler sonuçlardan atılır. Isınma süresi olarak adlandırılan bu dönem başlangıç koşullarının etkisinin alandan temizlenmesine yetecek uzunlukta olmalıdır. Bolu çalışmasında meteoroloji 24 Kasım'dan, kimya 25 Kasım'dan başlatılmakta ve analiz 1 Aralık'tan itibaren yapılmaktadır.</p>
+</div>
+<div class="fig"><canvas data-a="bc" role="img" aria-label="İç içe model alanları, giriş sınırından içeri taşınan sınır koşulu ve ısınma süresi zaman çizelgesi"></canvas></div>
+</section>
+
+<section class="s" id="ozet2">
+<div class="tx" style="grid-column:1/-1;max-width:1240px;margin-inline:auto;width:100%">
+<h2>Türbülanstan model koduna, iki bölüm tek zincirde</h2>
+<p>Üçüncü bölümdeki sınır tabaka fiziği ile dördüncü bölümdeki sayısal yöntemler CMAQ'ın her hücresinde birlikte çalışmaktadır. Her halka bir sonrakinin girdisidir.</p>
+<div class="chain">
+<div><b>Türbülans</b><span class="f in" data-tex="c=\overline{c}+c'"></span><br>ortalama ve dalgalanma ayrıştırılır · <a href="#reynolds">Reynolds</a></div>
+<div><b>K-teorisi</b><span class="f in" data-tex="\overline{w'c'}=-K_z\,\partial\overline{c}/\partial z"></span><br>akı gradyana bağlanır · <a href="#kteori">kapanış</a></div>
+<div><b>Sınır tabaka şeması</b><span class="f in" data-tex="K_m=\kappa w_s z(1-z/h)^2"></span><br>yayılma profili ve tabaka yüksekliği · <a href="#semalar">şemalar</a></div>
+<div><b>Taşınım denklemi</b>adveksiyon, yayılma, kimya, emisyon ve birikim birlikte yazılır · <a href="#ortalama">denklem</a></div>
+<div><b>Izgara ve CFL</b><span class="f in" data-tex="C=u\,\Delta t/\Delta x\le 1"></span><br>zaman adımı ızgara aralığına bağlıdır · <a href="#cfl">CFL</a></div>
+<div><b>Operatör bölme</b>süreçler her adımda sırayla çözülür · <a href="#operator">bölme</a></div>
+</div>
+<p class="rd" style="margin-top:18px">Sonraki bölümde taşınım denkleminin analitik çözümlerinden kutu modeli ve Gauss duman modeli ele alınmaktadır.</p>
+</div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Slayt gezinme">
+<div id="bar"></div>
+<button id="prev" aria-label="Önceki slayt">‹</button>
+<span id="ctr" aria-live="polite">1 / 60</span>
+<button id="next" aria-label="Sonraki slayt">›</button>
+<div class="links"><a href="#kapak">Bölüm 1, Giriş</a><a href="#katmanlar">Bölüm 2, Atmosfer fiziği</a><a href="#sinirtabaka">Bölüm 3, Sınır tabaka</a><a href="#tasinim">Bölüm 4, Sayısal çözüm</a></div>
+</nav>
+<script>window.resF=v=>['12 km','4 km','1,33 km'][v];window.kF=v=>{const x=10**v;return x.toLocaleString('tr-TR',{maximumFractionDigits:x<1?2:0})+' m²/s'};window.hF=v=>(10**v).toLocaleString('tr-TR',{maximumFractionDigits:2});</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="core.js"></script>
+<script src="s1.js"></script>
+<script src="s2.js"></script>
+<script src="s3.js"></script>
+<script src="s4.js"></script>
+</body>
+</html>
